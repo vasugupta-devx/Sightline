@@ -1967,3 +1967,50 @@ was not exercised. The installer is unsigned (SmartScreen will warn).
   overlay inside Sightline were **not** observed `[GAP]`.
 - **Gaps**: exported QA harness not re-run after the pass; NVIDIA App listing / overlay attach
   unobserved; clean-GPU FPS unmeasured.
+
+### 17. Publishing - GitHub repo, release v1.0.0-rc1, GitHub Pages `[MEASURED]`
+
+- **Repository**: https://github.com/vasugupta-devx/Sightline - public, default branch `main`,
+  MIT, Issues on, homepage set to `https://vasugupta-devx.github.io/Sightline/`. First push
+  `53a2f54..b73cdd1 main` plus tag `v1.0.0-rc1`; follow-up commit `a9512b1` (CI fixes) pushed to
+  `main`. `git ls-remote origin` verified: `refs/heads/main = a9512b1`, annotated tag object
+  `17ac1ae` -> commit `b73cdd1`.
+- **Release**: https://github.com/vasugupta-devx/Sightline/releases/tag/v1.0.0-rc1
+  (release id 499350158, `prerelease: true`, `draft: false`, body identical to
+  `docs/RELEASE_NOTES_v1.0.0-rc1.md`, 6,776 chars). Assets uploaded to `uploads.github.com`
+  and verified with state `uploaded`:
+  - `Sightline-Setup-v1.0.0.exe` - 41,658,368 B (asset id 951248821), GitHub digest
+    `sha256:4b1e7d64...3ac3f9`; browser download `HEAD` -> 200, `Content-Length: 41658368`.
+  - `SHA256SUMS.txt` - 93 B (asset id 951249160):
+    `4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9  Sightline-Setup-v1.0.0.exe`.
+- **Pages**: `POST /repos/vasugupta-devx/Sightline/pages` with source `main` / `/docs` -> 201;
+  latest build `built` for commit `b73cdd1` (2026-12-27T08:52:28Z). Live checks:
+  - `https://vasugupta-devx.github.io/Sightline/` -> 200, 16,407 B, title contains Playground.
+  - `playground.js` -> 200 (46,980 B), `playground.css` -> 200 (36,064 B),
+    `screenshots/playground-v1.0.0-rc1.png` -> 200 (650,909 B).
+- **CI on the first push** (runs 52083946613 for tag `b73cdd1` and 52083944988 for `main`
+  `b73cdd1`): **failed**. `gdparse` and both `build-gdext` jobs passed; `release-export` was
+  skipped because it needs `rust-tests`. Three pre-existing workflow/test issues (the workflow
+  had never run before):
+  - `rust-tests`: clippy with the CI toolchain (Rust 1.101.0) flagged 5 lints in
+    `crates/sim_core/tests/drills.rs` (`iter_cloned_collect`, `manual_range_contains`,
+    2x `explicit_counter_loop`, `type_complexity`) - test-only code not touched by the visual
+    pass.
+  - `size-gate`: the "Assemble dist/base" step ran `rm -rf dist artifacts` after downloading the
+    bridge artifacts into `artifacts/`, then failed copying `artifacts/windows/gdext_bridge.dll`.
+  - `godot-headless`: the boot step used `--quit`, which exits after the first frame, so
+    `Sightline: shader warm-up finished` (6-frame prewarm) never printed and the `grep` gate
+    exited 1.
+- **CI fix commit `a9512b1`** (workflow + test file only, no app code): rewrote the 5 test lints
+  (`(400..=460).contains(&gap_ms)`, `for t in 1..=(240u64 * N)` loops, `PelletMarkEntry` alias,
+  dropped the intermediate `collect`), size-gate no longer deletes `artifacts` before copying,
+  headless boot uses `--quit-after 20`. Local verification before pushing: `cargo clippy -p
+  sim_core --all-targets -- -D warnings` exit 0 (local clippy 0.1.100), `cargo test -p sim_core
+  --test drills` 25 passed / 0 failed, workflow YAML parses (6 jobs), `godot --headless --path
+  godot --quit-after 14` prints the warm-up line and exits 0.
+- **CI on `a9512b1`** (run 52084782475, 2026-12-27T09:04:42Z): **success** - all 7 jobs green:
+  `gdparse`, `build-gdext` (windows-x64 + linux-x64), `rust-tests` (workspace tests, clippy core
+  crates with `-D warnings`, clippy gdext_bridge, content validation), `size-gate` (repo +
+  assembled base), `godot-headless` (import + boot with `--quit-after 20`), `release-export`
+  (Windows + Linux exports + size gate). The tag `v1.0.0-rc1` stays on `b73cdd1`, whose CI runs
+  (52083946613 / 52083944988) failed only on the three workflow/test issues fixed in `a9512b1`.

@@ -51,14 +51,22 @@ const AIM_DEFAULT_DPI := 800.0
 # Godot-native equivalents: Ultra supersamples to 125% (DLAA-like), Quality adds TAA + SSIL
 # bounce light, and low_latency disables VSync (the only latency lever Godot exposes).
 const DEFAULT_GFX_PRESET := "balanced"
+# Every preset also drives the cinematic pass: SSR/reflection probe, volumetric god rays,
+# POM layer count (OTLMapMaterials.set_pom_quality) and CSM split count (2 or 4). The look
+# stays consistent; Performance trades those extras for frame rate.
 const GFX_PRESETS: Dictionary = {
-	"performance": {"scale": 0.85, "msaa": "2x", "fxaa": true, "taa": false, "ssil": false},
-	"balanced": {"scale": 1.0, "msaa": "2x", "fxaa": false, "taa": false, "ssil": false},
-	"quality": {"scale": 1.0, "msaa": "4x", "fxaa": false, "taa": true, "ssil": true},
-	"ultra": {"scale": 1.25, "msaa": "4x", "fxaa": true, "taa": false, "ssil": true},
+	"performance": {"scale": 0.85, "msaa": "2x", "fxaa": true, "taa": false, "ssil": false,
+		"ssr": false, "reflection": false, "volumetric": false, "shadow_splits": 2, "pom": 4},
+	"balanced": {"scale": 1.0, "msaa": "2x", "fxaa": false, "taa": false, "ssil": false,
+		"ssr": true, "reflection": true, "volumetric": true, "shadow_splits": 4, "pom": 6},
+	"quality": {"scale": 1.0, "msaa": "4x", "fxaa": false, "taa": true, "ssil": true,
+		"ssr": true, "reflection": true, "volumetric": true, "shadow_splits": 4, "pom": 8},
+	"ultra": {"scale": 1.25, "msaa": "4x", "fxaa": true, "taa": false, "ssil": true,
+		"ssr": true, "reflection": true, "volumetric": true, "shadow_splits": 4, "pom": 8},
 	# Vibrant: native resolution, 4x MSAA + FXAA + SSIL with the rich colour grade
 	# (OTLWorldEnv.set_color_grade("vibrant"): saturation, contrast, stronger glow).
-	"vibrant": {"scale": 1.0, "msaa": "4x", "fxaa": true, "taa": false, "ssil": true, "grade": "vibrant"},
+	"vibrant": {"scale": 1.0, "msaa": "4x", "fxaa": true, "taa": false, "ssil": true, "grade": "vibrant",
+		"ssr": true, "reflection": true, "volumetric": true, "shadow_splits": 4, "pom": 8},
 }
 
 ## Settings aspect preset key -> [width, height]. All presets keep vertical-FOV parity
@@ -504,10 +512,16 @@ func _apply_graphics(cfg: Dictionary) -> void:
 		vp.use_debanding = true
 	if _rig != null and is_instance_valid(_rig):
 		_rig.apply_backdrop(background)
+		_rig.set_reflections_enabled(bool(p.get("reflection", true)))
+		_rig.set_shadow_splits(int(p.get("shadow_splits", OTLLightingRig.KEY_SHADOW_SPLITS)))
 		var env: OTLWorldEnv = _rig.get_world_env()
 		if env != null:
 			env.set_ssil(bool(p["ssil"]))
+			env.set_ssr(bool(p.get("ssr", true)))
+			env.set_volumetric_fog(bool(p.get("volumetric", true)))
 			env.set_color_grade(str(p.get("grade", "default")))
+		var pom_layers: int = int(p.get("pom", OTLMapMaterials.SURFACE_POM_LAYERS_DEFAULT))
+		OTLMapMaterials.set_pom_quality(pom_layers, 1.0 if pom_layers > 1 else 0.0)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if low_latency else DisplayServer.VSYNC_ENABLED)
 	_graphics = {"preset": preset, "low_latency": low_latency, "background": background}
@@ -922,6 +936,10 @@ func _load_arena(meta: Dictionary) -> void:
 	_arena = OTLMapLoader.load_map(map_id)
 	_arena.name = "Arena"
 	_world.add_child(_arena)
+	# Box-projected reflection probe fitted to this arena, captured from the player's eye.
+	if _rig != null and is_instance_valid(_rig) and _arena.has_method("get_spawn_transform"):
+		var spawn_xf: Transform3D = _arena.get_spawn_transform()
+		_rig.fit_reflection_probe(_arena, spawn_xf.origin + Vector3(0.0, 1.65, 0.0))
 
 	# Lazy mod: only touched when the configured drill asks for it (Drill #12).
 	if str(meta.get("mod_required", "")) == "grid_cover":

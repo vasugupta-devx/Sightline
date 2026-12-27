@@ -1788,7 +1788,7 @@ func _test_settings_reset() -> void:
 		and bool(cfg.get_value("crosshair", "outline", false))
 		and str(cfg.get_value("display", "aspect", "")) == "native_16_9"
 		and absf(_cfg_float(cfg, "display", "fov") - 100.0) < 1e-4
-		and str(cfg.get_value("targets", "outline", "")) == "cyan"
+		and str(cfg.get_value("targets", "outline", "")) == "off"
 		and str(cfg.get_value("graphics", "preset", "")) == "balanced"
 		and not bool(cfg.get_value("graphics", "low_latency", true))
 		and str(cfg.get_value("graphics", "background", "")) == "dusk"
@@ -1819,7 +1819,7 @@ func _test_settings_reset() -> void:
 	var state_ok: bool = (str(view.get("_aim_game_id")) == "cs2" and absf(float(view.get("_aim_sens")) - 1.0) < 1e-4 and absf(float(view.get("_aim_dpi")) - 800.0) < 1e-4
 		and absf(float(view.get("_ch_length")) - 6.0) < 1e-4 and absf(float(view.get("_ch_gap")) - 3.0) < 1e-4 and absf(float(view.get("_ch_thickness")) - 2.0) < 1e-4
 		and bool(view.get("_ch_dot")) and bool(view.get("_ch_outline")) and color_state.is_equal_approx(Color("ffb020"))
-		and int(view.get("_aspect_index")) == 0 and str(view.get("_target_outline")) == "cyan" and absf(float(view.get("_display_fov")) - 100.0) < 1e-4
+		and int(view.get("_aspect_index")) == 0 and str(view.get("_target_outline")) == "off" and absf(float(view.get("_display_fov")) - 100.0) < 1e-4
 		and str(view.get("_graphics_preset")) == "balanced" and not bool(view.get("_graphics_low_latency")) and str(view.get("_graphics_background")) == "dusk"
 		and absf(float(audio.get("master", 0.0)) - 80.0) < 1e-4 and absf(float(audio.get("sfx", 0.0)) - 85.0) < 1e-4
 		and absf(float(audio.get("ui", 0.0)) - 75.0) < 1e-4 and absf(float(audio.get("cues", 0.0)) - 80.0) < 1e-4

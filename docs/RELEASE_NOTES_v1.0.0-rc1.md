@@ -40,13 +40,28 @@ with Riot Games, Valve, or Epic Games.
   by default with an optional all-users dialog, MIT licence page, Start Menu shortcut
   (Desktop optional), post-install "Launch Sightline" checkbox, uninstaller that never touches
   `%APPDATA%\Sightline`.
-
+- **Cinematic render pass (Godot Forward+).**
+  - PBR surfaces and targets with clearcoat and sparse flake lacquer; steep parallax occlusion
+    mapping on textured surfaces (6 layers on Balanced, 4 on Performance, 8 on Quality/Ultra/Vibrant).
+  - 4-split cascaded shadow maps (2 splits on Performance).
+  - Dynamic reflections: 24-step screen-space reflections plus a per-arena eye-level reflection
+    probe (reflection atlas pool trimmed from 64 to 2 slots; probe memory +19 MB instead of +504 MB).
+  - Volumetric fog lit by the key light (real light shafts through gates and cover), analytic
+    crepuscular rays in the sky shader per backdrop, stronger multi-level bloom and a warm
+    rim/kicker directional light.
+  - The target silhouette outline now defaults to `off` - the clean PBR ball is the default look;
+    cyan / magenta / yellow / red remain selectable under Settings -> Targets -> Outline.
+  - NVIDIA App / overlay onboarding in the README (exe metadata, Direct3D 12 renderer, manual add).
 ## Compatibility
 
 - `settings.cfg` keys, `telemetry.db` schema and the Rust crates / bridge API are unchanged.
 - `OTL_DB_PATH` still overrides the telemetry database path for tests.
-- Gameplay, content (32 drills, 66 weapons), graphics presets, backdrops and themes are
-  unchanged from v0.4.0-beta plus the UI refresh pass.
+- Gameplay, content (32 drills, 66 weapons), backdrops and themes are unchanged from
+  v0.4.0-beta plus the UI refresh pass. The five graphics preset names are unchanged; each preset
+  now also sets SSR / reflection probe / volumetric fog, POM layer count and shadow split count
+  (Performance turns reflections and volumetric fog off).
+- An existing `settings.cfg` with `[targets] outline="cyan"` keeps rendering that outline until
+  the user picks **Off** (fresh and reset settings default to `off`).
 
 ## Verification summary
 
@@ -56,8 +71,11 @@ with Riot Games, Valve, or Epic Games.
 | `py -3 tools/validate_content.py content` | 42 passed, 0 failed |
 | `py -3 tests/check_bridge_usage.py` | PASS - 39 checks, 0 problems |
 | gdtoolkit parse + Godot `--check-only` on touched scripts | clean |
-| dev runtime smoke (windowed, isolated DB) | 140 passed / 2 failed - FPS gates only under machine load |
-| exported-build QA smoke | 138 passed / 4 failed - boot-time and FPS gates only under machine load; all v1.0.0 feature checks pass |
+| gdtoolkit parse / headless import + boot / rebuilt export launch | clean (0 errors, window `Sightline` responding) |
+| visual pass: `arena_preview` back-to-back (tac_site_a) | full stack 149.7 / 146.5 fps avg vs 186.4 / 187.5 with reflections + volumetric off (-21 %); SSR 24 steps mean pixel diff 0.01-0.05 |
+| dev runtime smoke, pre-visual-pass build (windowed, isolated DB) | 140 passed / 2 failed - FPS gates only under machine load |
+| dev runtime smoke, visual-pass build | 137 passed / 5 failed - 3 FPS gates under machine load + 2 checks that assume Balanced/CS2 defaults while the saved profile is `vibrant` / `valorant` |
+| exported-build QA smoke (pre-visual-pass build) | 138 passed / 4 failed - boot-time and FPS gates only under machine load; all v1.0.0 feature checks pass. Not re-run after the visual pass |
 | `py -3 tools/size_gate.py --export dist/windows` | PASS |
 | installer silent install -> launch -> uninstall | pass; shortcuts and registry cleaned, user data untouched |
 
@@ -68,3 +86,7 @@ with Riot Games, Valve, or Epic Games.
   (see "skipped" in the import status line).
 - Only the primary crosshair is imported; ADS and sniper-scope sections are ignored.
 - The FPS gates in the smoke harness are sensitive to background load on the test laptop.
+- NVIDIA App listing and the NVIDIA Overlay (Alt+Z) inside Sightline were not observed on the
+  author's machine; the README gives the manual "add program" steps `[GAP]`.
+- Clean-GPU frame rate for the full cinematic stack was not measured; back-to-back preview runs
+  on a busy machine put it at ~150-170 FPS avg on `tac_site_a` `[GAP]`.

@@ -29,6 +29,16 @@ const float BOUND_RADIUS = 1.04;   // silhouette + anti-aliasing margin
 const float RING_WIDTH = 0.075;
 const float BALL_ROUGHNESS = 0.28;
 const float BALL_SPECULAR = 0.6;
+// Clearcoat flake lacquer: a sharp second specular lobe (built-in clearcoat) plus sparse
+// micro-flake glints that flash as the view/sun half-vector sweeps across tilted flake
+// normals on the sphere. Flake cells fade out once they shrink below ~1 px so glints
+// never shimmer at long range.
+const float BALL_CLEARCOAT = 0.85;
+const float BALL_CLEARCOAT_ROUGHNESS = 0.07;
+const float FLAKE_FREQ = 55.0;      // flake cells per metre (~1.8 cm)
+const float FLAKE_TILT = 0.55;      // flake normal jitter
+const float FLAKE_STRENGTH = 2.4;
+const vec3 KEY_SUN_DIR = vec3(0.45, 0.62, 0.35); // matches OTLLightingRig.SUN_DIR
 
 instance uniform vec3 body_color : source_color = vec3(0.15, 0.17, 0.21);
 instance uniform vec3 rim_color : source_color = vec3(1.0, 0.69, 0.125);
@@ -42,6 +52,18 @@ instance uniform float outline_strength = 0.0;
 instance uniform float ping_x = -2.0;   // 1 - 2 * ping; |ping_x| >= 1 => ring off
 
 varying vec3 billboard_view;
+
+float hash13(vec3 p3) {
+	p3 = fract(p3 * 0.1031);
+	p3 += dot(p3, p3.zyx + 31.32);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 hash33(vec3 p3) {
+	p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yxz + 33.33);
+	return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
 
 void vertex() {
 	// World-space centre and radius come from the model matrix (MeshInstance scale = 2r).
@@ -114,6 +136,22 @@ void fragment() {
 	float rim = pow(1.0 - ndv, rim_power);
 	float g = step(0.5, ghost);
 
+	// Clearcoat flake sparkle: sparse tilted micro-flakes over the sphere glint when their
+	// normal lines up with the sun/view half-vector.
+	vec3 flake_glint = vec3(0.0);
+	float foot_w = length(fwidth(hit_pos));
+	float flake_px = 1.0 / max(foot_w * FLAKE_FREQ, 1e-5);
+	float flake_fade = smoothstep(1.15, 2.2, flake_px);
+	if (flake_fade > 0.001) {
+		vec3 fcell = floor(hit_pos * FLAKE_FREQ);
+		vec3 frnd = hash33(fcell);
+		vec3 fn = normalize(n_w + (frnd - 0.5) * (2.0 * FLAKE_TILT));
+		vec3 hvec = normalize(normalize(KEY_SUN_DIR) - rd);
+		float glint = pow(max(dot(fn, hvec), 0.0), 42.0);
+		float gate = step(0.42, hash13(fcell + 17.0));
+		flake_glint = mix(rim_color, vec3(1.0, 0.97, 0.92), 0.55) * glint * gate * FLAKE_STRENGTH * flake_fade;
+	}
+
 	// --- emission: rim glow, ghost fill, hit flash, acquire ping, outline band ---
 	vec3 emission = rim_color * rim * rim_strength * (1.0 + g * 0.85);
 	emission += rim_color * g * 0.22;
@@ -137,14 +175,19 @@ void fragment() {
 	emission *= 1.0 - outline * 0.80;
 	emission += outline_color * outline_strength * outline;
 	emission += vec3(1.0, 1.0, 1.0) * outline_strength * 0.25 * flash * outline;
+	// Flake sparkle stays out of the outline band and dims on ghost targets.
+	emission += flake_glint * (1.0 - outline * 0.8) * (1.0 - g * 0.65);
 
 	// Smooth ball: soft shading gradient across the form (brighter centre, deeper edge),
-	// clean specular highlight from the scene lights, matte-glossy roughness.
+	// clean specular highlight from the scene lights, matte-glossy roughness, plus a
+	// lacquer clearcoat on top so the highlight splits into a soft lobe + crisp glint.
 	float form = mix(0.80, 1.06, smoothstep(0.0, 0.85, ndv));
 	ALBEDO = mix(body_color * form, outline_color * 0.45, clamp(outline * 0.7, 0.0, 1.0));
 	ROUGHNESS = BALL_ROUGHNESS;
 	METALLIC = 0.0;
 	SPECULAR = BALL_SPECULAR;
+	CLEARCOAT = BALL_CLEARCOAT * (1.0 - g * 0.6);
+	CLEARCOAT_ROUGHNESS = BALL_CLEARCOAT_ROUGHNESS;
 	EMISSION = emission;
 	ALPHA = mix(1.0, 0.35, g) * coverage;
 }

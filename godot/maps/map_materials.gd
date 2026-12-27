@@ -33,11 +33,23 @@ const SURFACE_TEX_STRENGTH: PackedFloat32Array = [1.0, 0.9, 0.85, 0.85]
 # specular highlights never turn the grain into white glitter.
 const SURFACE_TEX_RELIEF: PackedFloat32Array = [1.0, 0.5, 0.7, 0.45]
 const SURFACE_TEX_ROUGH: PackedFloat32Array = [0.5, 0.22, 0.4, 0.3]
+# Parallax occlusion mapping per surface pattern: relief height (metres at full relief) and
+# luminance-to-height contrast (the tiles' luminance spread is narrow, so each pattern is
+# widened to a 0..1 height field). Concrete gets the deepest pores; metals stay shallow.
+const SURFACE_POM_DEPTH: PackedFloat32Array = [0.024, 0.008, 0.012, 0.006]
+const SURFACE_POM_CONTRAST: PackedFloat32Array = [3.5, 9.0, 8.0, 12.0]
+const SURFACE_POM_LAYERS_DEFAULT: int = 6
+# Clearcoat flake lacquer per surface pattern (0 = plain PBR): sharp second specular lobe
+# for brushed metal panels and dark trim, with sparse tilted flake glints.
+const SURFACE_CLEARCOAT: PackedFloat32Array = [0.0, 0.6, 0.0, 0.45]
+const SURFACE_FLAKE: PackedFloat32Array = [0.0, 0.55, 0.0, 0.12]
 
 static var _surface_cache: Dictionary = {}
 static var _lane_cache: Dictionary = {}
 static var _rim_cache: Dictionary = {}
 static var _surface_tex_cache: Dictionary = {}
+static var _pom_layers: int = SURFACE_POM_LAYERS_DEFAULT
+static var _pom_strength: float = 1.0
 static var _serial: int = 0
 static var _unit_box: BoxMesh = null
 
@@ -167,6 +179,32 @@ static func apply_surface_texture(mat: ShaderMaterial, pattern: int) -> void:
 	mat.set_shader_parameter("tex_strength", SURFACE_TEX_STRENGTH[p])
 	mat.set_shader_parameter("tex_relief", SURFACE_TEX_RELIEF[p])
 	mat.set_shader_parameter("tex_rough", SURFACE_TEX_ROUGH[p])
+	mat.set_shader_parameter("pom_depth", SURFACE_POM_DEPTH[p])
+	mat.set_shader_parameter("pom_contrast", SURFACE_POM_CONTRAST[p])
+	mat.set_shader_parameter("pom_layers", _pom_layers)
+	mat.set_shader_parameter("pom_strength", _pom_strength)
+	mat.set_shader_parameter("clearcoat", SURFACE_CLEARCOAT[p])
+	mat.set_shader_parameter("flake_strength", SURFACE_FLAKE[p])
+
+
+# Graphics-quality hook for parallax occlusion mapping: march layers (1 = off) and
+# strength for every cached and future surface material, applied live to built arenas.
+static func set_pom_quality(layers: int, strength: float = 1.0) -> void:
+	_pom_layers = clampi(layers, 1, 16)
+	_pom_strength = clampf(strength, 0.0, 1.0)
+	for m in _surface_cache.values():
+		var sm: ShaderMaterial = m as ShaderMaterial
+		if sm != null:
+			sm.set_shader_parameter("pom_layers", _pom_layers)
+			sm.set_shader_parameter("pom_strength", _pom_strength)
+
+
+static func get_pom_layers() -> int:
+	return _pom_layers
+
+
+static func get_pom_strength() -> float:
+	return _pom_strength
 
 
 # Cached pulsing emissive lane / distance marker material.

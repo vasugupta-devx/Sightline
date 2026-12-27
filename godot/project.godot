@@ -36,6 +36,8 @@ window/stretch/aspect="keep"
 
 [rendering]
 
+reflections/reflection_atlas/reflection_count=2
+reflections/reflection_atlas/reflection_size=256
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="forward_plus"
 rendering_device/driver.windows="d3d12"

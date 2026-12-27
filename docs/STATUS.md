@@ -1863,7 +1863,7 @@ GPU, and a human walkthrough of hover / press / motion feel, remain unverified.
   (tests included) backed up and restored byte-identical (`project.godot` `df083b964c5af102…`,
   `export_presets.cfg` `d93a51f7347f7401…`), QA folder deleted afterwards.
 - `installer/sightline.iss` + `tools/build_installer.ps1` (ISCC 6.7.3). **`dist/Sightline-Setup-v1.0.0.exe`:
-  41,648,302 B (≈39.72 MiB), SHA-256 `CF778119FA4626C25E86C06C8F9516EB548A8BC4C7AEAD755C8E9675336B0C9B`**;
+  41,648,302 B (≈39.72 MiB), SHA-256 `CF778119FA4626C25E86C06C8F9516EB548A8BC4C7AEAD755C8E9675336B0C9B`** (first build; superseded by the visual-pass rebuild in 16.9: 41,658,368 B, `4B1E7D64...`);
   VersionInfo product `Sightline`, version `1.0.0.0`, company `Sightline Open-Source`.
 - Installer test (silent, `/DIR=%TEMP%\opencode\sl_install_test`, per-user/HKCU): exit 0 in 9 s;
   installed `Sightline.exe`, `Sightline.pck`, `gdext_bridge.dll` (SHA-256 equal to `dist/windows`),
@@ -1892,3 +1892,78 @@ was not exercised. The installer is unsigned (SmartScreen will warn).
   `target_shell_albedo.jpg` deletion still awaiting approval.
 - `bridge_api.txt` and several source header comments still say "Open Tactical Lab"
   (cosmetic, not user-facing).
+
+### 16.9 Visual pass - cinematic renderer, outline off, NVIDIA App guide `[MEASURED]`
+
+- **PBR**: Forward+ PBR lighting already drove surfaces and targets; the pass enhances it with
+  clearcoat + flake lacquer (`surface_pbr.gdshader`, `target_rim.gdshader`: `BALL_CLEARCOAT 0.85`,
+  clearcoat roughness 0.07) and steep parallax occlusion mapping (6 layers default, 4/8 per
+  preset; per-pattern depth/contrast table in `OTLMapMaterials`).
+- **CSM**: `OTLLightingRig` 4 splits (0.08 / 0.22 / 0.50), `set_shadow_splits(2|4)` (2 on Performance).
+- **Reflections**: `OTLWorldEnv` SSR 24 steps (fade 0.15 / 2.0, tolerance 0.25); `OTLLightingRig`
+  reflection probe fitted per arena and captured once per arena / backdrop (`UPDATE_ONCE`,
+  `AMBIENT_DISABLED`), spherical projection - box projection stretched bright floor emissives
+  into a noisy cyan band on dark trim at grazing angles (see `box_grid.png`); `project.godot`
+  reflection atlas pool count 64 -> 2 (size 256), probe memory +19 MB instead of +504 MB.
+- **Volumetric lighting + god rays**: froxel volumetric fog (`VOLUMETRIC_FOG_DENSITY 0.011`,
+  anisotropy 0.62, length 56 m, detail spread 1.6, ambient inject 0.35, sky affect 0.20,
+  temporal 0.90); key light `light_volumetric_fog_energy 1.9` (fill and rim 0.0); albedo derived
+  from the backdrop fog hue (`_fog_albedo`). Sky shader `ray_strength` adds drifting crepuscular
+  rays per backdrop (dusk 0.42, dawn 0.48, day 0.32, alpine 0.28, night 0.24, overcast 0).
+- **Bloom + lighting**: `GLOW_BLOOM 0.10`, `GLOW_HDR_THRESHOLD 1.22`, `GLOW_LEVELS
+  [0.0, 0.55, 1.0, 0.65, 0.45, 0.2, 0.0]`; Vibrant keeps `glow_intensity 0.58`, saturation 1.42,
+  contrast 1.22 and SSIL (the `v040_*` grade assertions still pass) with bloom 0.16 and threshold
+  1.08. Warm rim light: `RIM_DIR (0.12, 0.30, -0.94)`, energy = key_energy * 0.24, specular 0.35,
+  no shadows, `get_rim_light()`.
+- **Outline off**: `OTLTargetVisual.OUTLINE_DEFAULT = "off"`, `settings_view.TARGET_DEFAULT_OUTLINE
+  = "off"`, load fallback uses the constant; the two smoke assertions for the default outline now
+  expect `off`. Existing `settings.cfg` with `outline="cyan"` keeps rendering cyan until the user
+  picks Off (real user settings untouched).
+- **Graphics presets** (`main.gd GFX_PRESETS`, same five names): added `ssr`, `reflection`,
+  `volumetric`, `shadow_splits`, `pom` keys - Performance off/off/off/2/4, Balanced on/on/on/4/6,
+  Quality / Ultra / Vibrant on/on/on/4/8. `_apply_graphics` applies them via
+  `set_reflections_enabled`, `set_shadow_splits`, `set_ssr`, `set_volumetric_fog` and
+  `OTLMapMaterials.set_pom_quality`; `shader_prewarm.gd::_build_environment` mirrors SSR,
+  volumetric-fog and sky-ray parameters; `settings_view.gd` preset descriptions updated.
+- **arena_preview dev flags**: `--yaw=DEG`, `--pitch=DEG` and `--vol=0|1` added for look-dev shots.
+- **A/B FPS** (tac_site_a, 1920x1055, back-to-back 1.5 s runs while the machine was busy with
+  OneDrive sync and agent processes; only the relative numbers are meaningful):
+  - 48 SSR steps: vol1/ssr1/refl1 149.7 and 146.5 fps avg (1 % low 134.6 / 130.0) vs
+    vol0/ssr0/refl0 186.4 / 187.5 avg (1 % low 168.4 / 164.4) -> about 21 % for the reflection
+    probe + SSR + volumetric fog stack.
+  - 24 SSR steps: all on 163.9 / 159.9 avg (1 % low 148.0 / 144.4) vs off 209.3 / 204.0 avg
+    (1 % low 184.9 / 177.4) -> the same ~21 % share. SSR 24 steps vs off mean abs RGB diff:
+    tac_site_a 0.016 / 0.012 / 0.010, long_lane_arena 0.046 / 0.031 / 0.026 (visually negligible
+    on the 0.4-rough floor).
+  - Probe: box projection about 12 %, spherical about 6 % (earlier back-to-back A/B).
+  - Default-look preview run mid-pass: tac_site_a 170.2 avg / 153.0 1 % low, long_lane_arena
+    163.4 / 145.1, draw calls 11 / 19, primitives 5612 / 9466, VRAM ~437 MB (includes editor).
+- **Screenshots** in `%TEMP%\opencode\vis\after\`: `new2_tac_site_a.png`,
+  `new2_long_lane_arena.png` (default dusk view - outline gone, clean trim, soft bloom),
+  `sun_tac_site_a.png` / `sun_long_lane_arena.png` (yaw -128, pitch 38, looking toward the sun:
+  god-ray fan clearly visible), `box_grid.png` (SSR / probe / both / off on the dark trim box).
+- **Checks**: gdtoolkit parse OK on all touched `.gd` files; Godot headless `--import` exit 0;
+  headless boot exit 0 with no errors; windowed dev smoke **137/142** - failures:
+  `fps_avg_ge_240` (149.2), `fps_1pct_low_ge_144` (133.2), `fps_window_sustained`,
+  `v040_vibrant_preset_restores_baseline` (grade=vibrant because the saved `settings.cfg` preset
+  is `vibrant`) and `sens_report_outputs` (recommends `valorant` because the saved aim profile is
+  valorant). The suite ran on the user's saved Vibrant preset (4x MSAA + FXAA + SSIL + full
+  stack). Rust was not touched.
+- **Rebuilt export / installer**: `Sightline.pck` 10,470,184 B, SHA-256
+  `27F38B78C6132BAD131E01D2E20A18D6D599EE30E27A7220EE6B901B546AAB80`; `Sightline.exe` unchanged
+  (`C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`); `gdext_bridge.dll`
+  unchanged; content mirror 0 changes; size gate PASS (BASE / FULL 233.01 MB).
+  `dist/Sightline-Setup-v1.0.0.exe`: **41,658,368 B (≈39.73 MiB), SHA-256
+  `4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9`**. Exported launch:
+  window title `Sightline`, responding, test DB `user://qa_visual.db` removed afterwards,
+  `settings.cfg` SHA-256 `6369AAB7...` unchanged.
+- **NVIDIA App / overlay**: README section added (manual "add program" path in NVIDIA App ->
+  Graphics -> three-dot menu; NVIDIA Control Panel fallback; per-game Max Frame Rate / Low Latency
+  Mode / V-Sync / Background Max Frame Rate; Overlay Alt+Z, stats Alt+R, record Alt+F9; Godot
+  4.8 has no DLSS/DLAA/Reflex). Exe metadata verified on the rebuilt export: ProductName
+  `Sightline`, FileDescription `Sightline - FPS Aim Trainer`, ProductVersion / FileVersion
+  `1.0.0.0`, CompanyName `Sightline Open-Source`, OriginalFilename empty. NVIDIA App is installed
+  on this machine (NVIDIA App + NVIDIA Overlay processes running) but the app listing and the
+  overlay inside Sightline were **not** observed `[GAP]`.
+- **Gaps**: exported QA harness not re-run after the pass; NVIDIA App listing / overlay attach
+  unobserved; clean-GPU FPS unmeasured.

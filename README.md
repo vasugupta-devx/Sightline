@@ -108,7 +108,7 @@ The Playground is a faithful JavaScript port of the app's own code: [`godot/ui/c
 | **Telemetry** (`crates/telemetry`) | Local SQLite (WAL) session/shot logger with a non-blocking writer thread, rolling 7-day baselines and the Diagnostic Recommender behind the Cold-Start Gauntlet. Schema v2 adds per-shot `overshoot_deg` / `flick_deg` and per-session `sens_cm360`; older databases migrate in place. |
 | **Sensitivity optimizer** (`crates/sens_ml`) | Local, statistical ML sensitivity model (`ridge-ewma-v1`): EWMA feature buckets (micro / mid / wide overshoot), linear regression of aim score on sensitivity, and a blind A/B posterior. Recommends a ±12 % cm/360 step with a confidence score, predicted-score curve, overshoot histogram and reasoning; exports per-game sensitivity + copy-paste config text for VALORANT / CS2. Uses **only this trainer's own `telemetry.db`** - no game hooking, memory reading, DLL injection or process overlay of any kind (Vanguard / VAC / EAC safe by construction). |
 | **Godot bridge** (`crates/gdext_bridge`) | Thin, versioned `godot-rust` (gdext) nodes that expose the four crates above to Godot 4 with flat, allocation-free per-frame boundaries. |
-| **Godot 4 client** (`godot/`) | Forward+ project (Direct3D 12 on Windows, Vulkan elsewhere): AgX tonemapping, 3-point lighting rig, 2-split MSAA shadows (4096 atlas), full-res SSAO, multi-level glow, procedural dusk sky (clouds, stars, horizon afterglow), 4× MSAA + debanding, 16× anisotropic filtering, shader pre-warm scene, batched PBR arenas (generated seamless albedo tiles + procedural structure) with lane distance bands, smooth single-sphere targets (analytic impostor shader with continuous signed-distance edge coverage + alpha-to-coverage, Fresnel rim + selectable outline presets; a headshot is the upper cap of the same ball), pooled zero-GC hit VFX, four arenas, lazy `grid_cover` mod, matte competitive UI with frosted-glass surfaces over an ambient accent-glow backdrop, six colour themes - Midnight Amber [default], Aurora Violet, Deep Ocean, Ember Dusk, Forest Glass and the light Daylight Frost - toggled with pill chips instead of dropdowns, bundled Inter / JetBrains Mono fonts, native-pixel text, OTL1 crosshair share codes, Play hub game-focus pills (VALORANT / CS2) with an ML optimizer hero card, an ML Sensitivity Optimizer screen (recommended sens per game, predicted-score curve, overshoot histogram, session history, Copy / Apply, blind A/B test), interactive shot-pattern scatter plot + sensitivity card on Analytics, HUD rhythm cues, animated drill previews, Aim & Sensitivity card that live-applies your game/sens/DPI aim model, Play hub weapon loadout with a real recoil-pattern preview, in-drill weapon bar + mouse-wheel live switching, Graphics presets (Performance / Balanced / Quality / Ultra / Vibrant - Balanced is native + 2x MSAA, no FXAA/TAA/SSIL; Performance 85% + 2x MSAA + FXAA; Quality adds TAA + SSIL; Ultra stays 125% supersampled + 4x MSAA + FXAA + SSIL; Vibrant is native + 4x MSAA + FXAA + SSIL with a richer colour grade: saturation 1.42, contrast 1.22, glow intensity 0.58, HDR threshold 1.18, layered over any backdrop), a low-latency VSync-off mode and six selectable backdrops - Dusk / Dawn / Clear Day / Alpine / Night (stars + lit city skyline) / Overcast - with horizon mountains, hills and skyline drawn procedurally in the sky shader at zero extra draw calls). |
+| **Godot 4 client** (`godot/`) | Forward+ project (Direct3D 12 on Windows, Vulkan elsewhere): AgX tonemapping, 4-light rig (key + fill + warm rim + sky) with 4-split cascaded shadows (2-split on Performance, 4096 atlas), full-res SSAO, SSR + eye-level reflection probe, volumetric fog lit by the key light, sky crepuscular rays, stronger multi-level bloom, procedural skies (clouds, stars, horizon afterglow), 4× MSAA + debanding, 16× anisotropic filtering, shader pre-warm scene, batched PBR arenas (generated seamless albedo tiles + procedural structure) with lane distance bands, 6-layer parallax occlusion mapping and clearcoat + flake lacquer on metal and trim, smooth single-sphere PBR targets (analytic impostor shader with continuous signed-distance edge coverage + alpha-to-coverage, Fresnel rim, clearcoat + flake sparkle and optional silhouette outline presets - outline is **off** by default; a headshot is the upper cap of the same ball), pooled zero-GC hit VFX, four arenas, lazy `grid_cover` mod, matte competitive UI with frosted-glass surfaces over an ambient accent-glow backdrop, six colour themes - Midnight Amber [default], Aurora Violet, Deep Ocean, Ember Dusk, Forest Glass and the light Daylight Frost - toggled with pill chips instead of dropdowns, bundled Inter / JetBrains Mono fonts, native-pixel text, OTL1 crosshair share codes, Play hub game-focus pills (VALORANT / CS2) with an ML optimizer hero card, an ML Sensitivity Optimizer screen (recommended sens per game, predicted-score curve, overshoot histogram, session history, Copy / Apply, blind A/B test), interactive shot-pattern scatter plot + sensitivity card on Analytics, HUD rhythm cues, animated drill previews, Aim & Sensitivity card that live-applies your game/sens/DPI aim model, Play hub weapon loadout with a real recoil-pattern preview, in-drill weapon bar + mouse-wheel live switching, Graphics presets (Performance / Balanced / Quality / Ultra / Vibrant - all presets share the PBR/lighting look and differ in cost: Performance = 85% render scale + 2x MSAA + FXAA, 2-split shadows, 4-layer parallax, no SSR/probe/volumetric fog; Balanced = native + 2x MSAA, 4-split shadows, 6-layer parallax, SSR + probe + volumetric fog; Quality = Balanced + 4x MSAA + TAA + SSIL + 8-layer parallax; Ultra = 125% supersampled + 4x MSAA + FXAA + SSIL + 8-layer parallax; Vibrant = Quality-level effects with a richer colour grade: saturation 1.42, contrast 1.22, glow intensity 0.58, stronger glow bloom, layered over any backdrop), a low-latency VSync-off mode and six selectable backdrops - Dusk / Dawn / Clear Day / Alpine / Night (stars + lit city skyline) / Overcast - with horizon mountains, hills and skyline drawn procedurally in the sky shader at zero extra draw calls). |
 
 ## Install
 
@@ -116,8 +116,8 @@ The Playground is a faithful JavaScript port of the app's own code: [`godot/ui/c
 
 | File | Details |
 | --- | --- |
-| `Sightline-Setup-v1.0.0.exe` | Inno Setup 6 installer, **41,648,302 B** (≈ 39.72 MiB) |
-| SHA-256 | `CF778119FA4626C25E86C06C8F9516EB548A8BC4C7AEAD755C8E9675336B0C9B` (also listed in `SHA256SUMS.txt` on the release page) |
+| `Sightline-Setup-v1.0.0.exe` | Inno Setup 6 installer, **41,658,368 B** (≈ 39.73 MiB) |
+| SHA-256 | `4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9` (also listed in `SHA256SUMS.txt` on the release page) |
 | Install scope | Per-user by default (no UAC prompt); an all-users install can be chosen in the wizard. x64 only. |
 | Shortcuts | Start Menu shortcut (on by default), optional Desktop shortcut, optional launch when setup finishes |
 
@@ -126,6 +126,35 @@ The Playground is a faithful JavaScript port of the app's own code: [`godot/ui/c
 - **Portable build.** `dist/windows/` (and the `Sightline-windows-x64` CI artifact) is a portable folder: run `Sightline.exe` with `Sightline.pck`, `gdext_bridge.dll` and the `content/` folder next to it.
 - **Your data.** First launch creates `%APPDATA%\Sightline`. If an old `Open Tactical Lab` data folder exists (`%APPDATA%\Godot\app_userdata\Open Tactical Lab`), Sightline makes a one-time **copy-only** migration of `settings.cfg` and `telemetry.db` on first launch; the originals are left untouched.
 - **Linux.** The Godot project and export preset exist (CI builds a `Sightline-linux-x86_64` artifact), but v1.0.0-rc1 has no Linux installer and the Linux export has not been run on a Linux desktop yet `[GAP]`.
+
+## NVIDIA App and overlay
+
+Sightline runs on Godot 4.8 Forward+ with **Direct3D 12** on Windows in a normal desktop window,
+and `Sightline.exe` carries real version resources (ProductName `Sightline`, description
+`Sightline - FPS Aim Trainer`, publisher `Sightline Open-Source`, its own icon, version
+`1.0.0.0`). NVIDIA App has no pre-built profile for an open-source Godot trainer, so add the
+executable once:
+
+1. Open **NVIDIA App -> Graphics**, open the three-dot menu in the programs list and choose to
+   add a program manually (or add the install folder for scanning).
+2. Pick `Sightline.exe`: per-user installs live in
+   `%LOCALAPPDATA%\Programs\Sightline\Sightline.exe`, all-users installs in
+   `C:\Program Files\Sightline\Sightline.exe`, portable builds in `dist\windows\Sightline.exe`.
+3. Useful per-game driver settings there: **Max Frame Rate** (e.g. match your panel, 240-360),
+   **Low Latency Mode: Ultra**, **V-Sync** (keep it off while Sightline's own *Low latency*
+   toggle is on) and **Background Application Max Frame Rate**.
+4. **NVIDIA Overlay:** press **Alt+Z** while the Sightline window is focused; **Alt+R** toggles
+   the statistics overlay and **Alt+F9** starts recording. Overlay features are switched in
+   NVIDIA App settings.
+5. Fallback if the app does not pick the exe up: NVIDIA Control Panel -> Manage 3D settings ->
+   Program Settings -> Add -> `Sightline.exe`.
+
+| Item | Status |
+| --- | --- |
+| Direct3D 12 Forward+, windowed by default, exe metadata + icon | [x] in the build |
+| Listed in NVIDIA App after "add program" | `[GAP]` not verified against a running NVIDIA App |
+| NVIDIA Overlay attach / Alt+Z while Sightline is focused | `[GAP]` not observed by the author on this machine |
+| DLSS / DLAA / Reflex | not available in Godot 4.8; Godot-native equivalents are Ultra 125% supersampling, Quality TAA + SSIL and Low latency = VSync off |
 
 ## What's new in v1.0.0-rc1
 
@@ -146,11 +175,33 @@ The Playground is a faithful JavaScript port of the app's own code: [`godot/ui/c
   rejected with a readable reason. Plain-text parsing only - no game hooking of any kind.
 - **User data folder** is `%APPDATA%\Sightline`; a one-time copy-only migration brings over
   `settings.cfg` and `telemetry.db` from the old `Open Tactical Lab` folder on first launch.
-- `settings.cfg` keys, `telemetry.db` schema, gameplay, content and graphics presets are
-  unchanged.
+- `settings.cfg` keys, `telemetry.db` schema and gameplay are unchanged; the five graphics
+  preset names stay the same and now also drive the new renderer features (no new settings keys).
 - **This GitHub release** adds the browser [Playground](#playground-in-your-browser), this
   interactive README, refreshed CI artifact names (`Sightline-windows-x64` /
   `Sightline-linux-x86_64`) and the Windows installer as a release download.
+- **Cinematic render pass** (Godot-side, see [Measured performance](#measured-performance)):
+  - **PBR throughout** - surfaces and targets use metallic / roughness / specular / AO /
+    clearcoat PBR shading on Forward+; brushed metal and dark trim add a **clearcoat lacquer
+    with sparse flake sparkle**, and the target balls get a clearcoat + flake finish.
+  - **Parallax occlusion mapping** - 6-layer steep parallax march on textured arena surfaces
+    (4 on Performance, 8 on Quality / Ultra / Vibrant), fading out with distance to avoid shimmer.
+  - **Cascaded shadow maps** - 4 PSSM splits (0.08 / 0.22 / 0.50) for crisp contact shadows near
+    the player and full shadow reach down long lanes; Performance uses 2 splits.
+  - **Dynamic reflections** - 24-step screen-space reflections plus an eye-level reflection probe
+    fitted to each arena and captured once per arena / backdrop change. The reflection atlas pool
+    is trimmed from 64 to 2 slots (probe memory +19 MB texture instead of +504 MB).
+  - **Volumetric lighting + god rays** - 64³-froxel volumetric fog lit by the key light throws
+    real shafts through gates and cover, and the sky shader adds drifting crepuscular ray
+    streaks around the sun for every backdrop except Overcast.
+  - **Bloom + better lighting** - stronger multi-level glow (lower HDR threshold, re-weighted
+    levels), a warm rim / kicker directional light that separates silhouettes from walls, and a
+    fog-tinted volumetric albedo per backdrop.
+  - **Blue target outline removed from the default look** - the silhouette outline now defaults
+    to `off`; cyan / magenta / yellow / red remain selectable in Settings -> Targets -> Outline.
+    An existing `settings.cfg` that stored `outline="cyan"` keeps showing cyan until you pick
+    **Off** (reset to defaults gives `off`).
+  - **NVIDIA App / overlay guide** - see [NVIDIA App and overlay](#nvidia-app-and-overlay).
 
 <details>
 <summary><strong>Older releases — UI refresh, v0.4.0-beta and v0.3.0-beta</strong> (click to expand)</summary>
@@ -393,9 +444,28 @@ the cold exported launch, `boot_under_3s` (3463 ms), all while a `python` proces
 and the machine ran at 18–66 % CPU load. All 10 new `v100_*` checks pass in both runs (tactile
 components, pill indicator alignment, squash toggle, precision slider, toast host, motion,
 OTL1 round trip, profile-code decode and rejected code). Installer: `Sightline-Setup-v1.0.0.exe`
-41,648,302 B, SHA-256 `CF778119…B0C9B`; silent per-user install and uninstall exit 0; installed
+41,658,368 B, SHA-256 `4B1E7D64…BE3AC3F9`; silent per-user install and uninstall exit 0; installed
 build boots with window title `Sightline`; `%APPDATA%\Sightline` data survives uninstall.
 Details in `docs/STATUS.md` §16.
+
+**v1.0.0-rc1 visual pass `[MEASURED]` (this build):** gdtoolkit parse clean on every touched
+`.gd` file; Godot headless `--import` and boot exit 0 with zero errors; rebuilt export boots
+(window title `Sightline`, responding). Windowed dev smoke **137/142**: the 3 FPS gates
+(`fps_avg_ge_240` 149.2, `fps_1pct_low_ge_144` 133.2, `fps_window_sustained`) plus 2 checks that
+depend on the saved profile in `%APPDATA%\Sightline\settings.cfg` (the suite ran on the user's saved
+`preset="vibrant"` and `game_id="valorant"`, so `v040_vibrant_preset_restores_baseline` and
+`sens_report_outputs` compare against Balanced / CS2 defaults). That smoke ran on the Vibrant preset
+(4x MSAA + FXAA + SSIL + the full cinematic stack). `arena_preview` (1920x1055, `tac_site_a`,
+back-to-back, 1.5 s each): full stack 149.7 / 146.5 FPS avg (1 % low 134.6 / 130.0) vs reflections
+and volumetric fog off, POM 6 + 4-split CSM + bloom + rim still on, 186.4 / 187.5 avg (1 % low
+168.4 / 164.4) - the full stack costs about **21 %**. SSR 24 steps vs off: mean absolute pixel
+difference 0.01-0.05 (nearly invisible on the rough floor); the probe with spherical projection
+costs about 6 % (box projection about 12 %) and stayed clean on dark trim. Export: `Sightline.pck`
+10,470,184 B (SHA-256 `27F38B78C6132BAD131E01D2E20A18D6D599EE30E27A7220EE6B901B546AAB80`),
+`Sightline.exe` byte-identical to the first export (`C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`).
+Installer `Sightline-Setup-v1.0.0.exe`: **41,658,368 B, SHA-256
+`4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9`**. Details and A/B shots are in
+`docs/STATUS.md` 16.9. Clean-GPU FPS is still `[GAP]`.
 
 **v0.4.0-beta `[MEASURED]` (no clean-GPU benchmark this sprint `[GAP]`):** another program on
 this machine (a non-Godot `python.exe`, ~5 GB VRAM, GPU 40-71 % before and after every run) kept
@@ -506,7 +576,10 @@ runtime smoke harness on Godot 4.8 + a discrete GPU. `docs/STATUS.md` §13–§1
 
 - **Unsigned installer** - no code-signing certificate, so SmartScreen warns on first run `[GAP]`.
 - **Pre-release** - v1.0.0-rc1 is marked as a pre-release on GitHub because it is a release candidate.
-- **Clean-GPU FPS** - not measured on an idle GPU this sprint; the FPS gates failed only while another process held the GPU, and a human motion/a11y review of the tactile components has not been done `[GAP]`.
+- **Clean-GPU FPS** - not measured on an idle GPU this sprint; the FPS gates failed only while another process held the GPU, and a human motion/a11y review of the tactile components has not been done `[GAP]`. Back-to-back `arena_preview` on the full cinematic stack measured ~150-170 FPS avg on `tac_site_a` (the stack costs ~21 % vs reflections + volumetric fog off); the Performance preset turns SSR, probe, volumetric fog, 8->4 POM layers and 4->2 shadow splits off to recover frame time.
+- **NVIDIA App / overlay** - the exe metadata, DX12 renderer and in-app instructions ship, but an entry in NVIDIA App and the Alt+Z overlay inside Sightline were not observed on this machine `[GAP]`.
+- **Existing settings keep the old outline** - a `settings.cfg` that already stored `outline="cyan"` still renders the cyan outline until you choose **Off** in Settings -> Targets -> Outline (the new default is `off` for fresh/reset settings).
+- **Exported QA harness** - not re-run after the visual pass; the rebuilt export was checked by launching it (title `Sightline`, responding, user data untouched).
 - **`tests/ui_preview.tscn` stills** were not re-run for v1.0.0 `[GAP]`.
 - **Cosmetic legacy names** - `bridge_api.txt` and some source header comments still say "Open Tactical Lab"; internal `OTL*` symbols and `OTL_DB_PATH` are intentionally unchanged.
 - **Linux** - the export preset exists and CI builds it, but it has not been run on a Linux desktop and there is no Linux installer; macOS is untested `[GAP]`.

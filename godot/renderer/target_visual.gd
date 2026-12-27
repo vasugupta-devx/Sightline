@@ -11,13 +11,13 @@ extends Node3D
 #   ball  radius r, centred on this node (sim: one ray_sphere; the upper cap above
 #         HEAD_ZONE_FRAC * r is the headshot zone, the rest is the body)
 #
-# Hit readability: Fresnel rim glow + a crisp silhouette outline whose colour preset is
-# selectable in Settings ([targets] outline = cyan|magenta|yellow|red|off). ping() drives
-# an expanding ring that travels over the ball's surface (instance uniform ping_x).
+# Hit readability: Fresnel rim glow + optional silhouette outline, off by default
+# (Settings [targets] outline = cyan|magenta|yellow|red|off; the clean lacquered ball is
+# the default look). ping() drives an expanding ring over the ball's surface (ping_x).
 
 const RIM_HIGHLIGHT := Color(1.0, 0.86, 0.52, 1.0)
 
-const OUTLINE_DEFAULT := "cyan"
+const OUTLINE_DEFAULT := "off"
 # Colours are pre-multiplied into emission by `outline_strength`; width is the NdotV band.
 const OUTLINE_PRESETS: Dictionary = {
 	"cyan": Color(0.22, 0.83, 0.95, 1.0),

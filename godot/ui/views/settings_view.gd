@@ -90,7 +90,7 @@ const CH_DEFAULT_COLOR := Color("ffb020")
 const CH_DEFAULT_OUTLINE := true
 const DISPLAY_DEFAULT_ASPECT := "native_16_9"
 const DISPLAY_DEFAULT_FOV := 100.0
-const TARGET_DEFAULT_OUTLINE := "cyan"
+const TARGET_DEFAULT_OUTLINE := "off"
 const AUDIO_DEFAULTS: Dictionary = {"master": 80.0, "sfx": 85.0, "ui": 75.0, "cues": 80.0}
 # HUD & firing defaults (persisted as [hud] realistic_mag_cap / recoil_ghost). Both off:
 # bottomless magazines and no recoil ghost trace until the player opts in.
@@ -1095,16 +1095,16 @@ func _on_background_selected(index: int) -> void:
 func _refresh_graphics_status() -> void:
 	if _graphics_status == null:
 		return
-	var desc := "Native resolution, 2× MSAA, no FXAA, no TAA, no SSIL."
+	var desc := "Native resolution, 2× MSAA, PBR surfaces with 6-layer parallax, 4-split cascaded shadows, SSR + reflection probe, volumetric god rays + bloom."
 	match _graphics_preset:
 		"performance":
-			desc = "85% 3D render scale, 2× MSAA + FXAA, no TAA, no SSIL."
+			desc = "85% 3D render scale, 2× MSAA + FXAA, 2-split shadows, 4-layer parallax; reflections and volumetric fog off."
 		"quality":
-			desc = "Native resolution, 4× MSAA + FXAA + TAA, SSIL bounce light."
+			desc = "Native resolution, 4× MSAA + TAA, SSIL bounce light, 8-layer parallax, 4-split shadows, SSR + reflection probe, volumetric god rays + bloom."
 		"ultra":
-			desc = "125% supersampled (DLAA-like), 4× MSAA + FXAA, SSIL bounce light."
+			desc = "125% supersampled (DLAA-like), 4× MSAA + FXAA, SSIL bounce light, 8-layer parallax, 4-split shadows, SSR + reflection probe, volumetric god rays + bloom."
 		"vibrant":
-			desc = "Native resolution, 4× MSAA + FXAA, SSIL bounce light, vibrant colour grade (richer saturation + contrast, stronger glow)."
+			desc = "Native resolution, 4× MSAA + FXAA, SSIL bounce light, 8-layer parallax, full reflections + volumetric god rays + bloom, vibrant colour grade (richer saturation + contrast, stronger glow)."
 	var bg_name: String = str(OTLWorldEnv.BACKDROP_LABELS.get(_graphics_background, _graphics_background)).get_slice(" —", 0)
 	_graphics_status.text = "Active: %s  ·  Low latency: %s  ·  Background: %s" % [desc, "on (VSync off)" if _graphics_low_latency else "off (VSync on)", bg_name]
 
@@ -1661,7 +1661,7 @@ func _load_settings() -> void:
 	_aspect_index = aspect_idx if aspect_idx >= 0 else 0
 	_target_outline = str(cfg.get_value("targets", "outline", _target_outline)).strip_edges().to_lower()
 	if OUTLINE_PRESET_KEYS.find(_target_outline) < 0:
-		_target_outline = "cyan"
+		_target_outline = TARGET_DEFAULT_OUTLINE
 	_display_fov = clampf(float(cfg.get_value("display", "fov", _display_fov)), 80.0, 120.0)
 
 	var gfx_preset: String = str(cfg.get_value("graphics", "preset", GRAPHICS_DEFAULT_PRESET)).strip_edges().to_lower()

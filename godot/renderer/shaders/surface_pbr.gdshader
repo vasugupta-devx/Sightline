@@ -40,6 +40,23 @@ uniform float tex_tile_m : hint_range(0.25, 16.0) = 2.0;
 uniform float tex_strength : hint_range(0.0, 1.5) = 0.0;
 uniform float tex_relief : hint_range(0.0, 3.0) = 1.0;
 uniform float tex_rough : hint_range(0.0, 1.0) = 0.5;
+// Parallax occlusion mapping: marches the view ray through the tile's luminance height
+// field in the planar projection, so pores, aggregate and wear shift with the view angle
+// instead of lying flat on the wall. pom_depth = relief height in metres at full relief,
+// pom_contrast widens the tile's narrow luminance spread into a 0..1 height field,
+// pom_layers = march steps (1 or pom_strength 0 disables the march).
+uniform float pom_strength : hint_range(0.0, 1.0) = 1.0;
+uniform float pom_depth : hint_range(0.0, 0.12) = 0.024;
+uniform float pom_contrast : hint_range(1.0, 24.0) = 4.0;
+uniform int pom_layers : hint_range(1, 16) = 6;
+// Clearcoat flake lacquer (metallic panels / trim): a sharp second specular lobe plus
+// sparse tilted micro-flake glints. clearcoat 0 / flake_strength 0 disables them.
+uniform float clearcoat : hint_range(0.0, 1.0) = 0.0;
+uniform float flake_strength : hint_range(0.0, 2.0) = 0.0;
+
+const vec3 KEY_SUN_DIR = vec3(0.45, 0.62, 0.35); // matches OTLLightingRig.SUN_DIR
+const float FLAKE_FREQ = 46.0;   // flake cells per metre (~2.2 cm)
+const float FLAKE_TILT = 0.36;   // flake normal jitter
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -54,6 +71,18 @@ vec2 hash22(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	p3 += dot(p3, p3.yzx + 33.33);
 	return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+float hash13(vec3 p3) {
+	p3 = fract(p3 * 0.1031);
+	p3 += dot(p3, p3.zyx + 31.32);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 hash33(vec3 p3) {
+	p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yxz + 33.33);
+	return fract((p3.xxy + p3.yxx) * p3.zyx);
 }
 
 // Quintic value noise (C2 smooth, no directional lattice artifacts).
@@ -121,6 +150,54 @@ vec3 screw_head(vec2 uv, float cell, float rad_m) {
 	return vec3(face, rim, slot);
 }
 
+// Luminance (gamma-2 approximated) of one tile sample, used as the POM height field.
+float tile_height(vec2 tuv, float lod, float contrast) {
+	vec3 c = textureLod(surface_tex, tuv, lod).rgb;
+	float lum = sqrt(max(dot(c, vec3(0.299, 0.587, 0.114)), 0.0));
+	return clamp(0.5 + (lum - 0.46) * contrast, 0.0, 1.0);
+}
+
+// Parallax occlusion mapping in tile space. The view ray enters the relief slab at its
+// top (y = 1) and marches toward the surface: at slab height y the visible tile uv is
+// shifted by -view_uv / view_n * height_t * (1 - y). The first layer whose sampled height
+// reaches the ray occludes it; the hit is refined by linear interpolation between the
+// last two layers. textureLod with an explicit footprint LOD keeps the samples
+// derivative-free inside the loop. Returns the shifted tile uv.
+vec2 pom_tile_uv(vec2 tile_uv0, vec2 view_uv, float view_n, float height_t, float contrast, int layers, float lod) {
+	float steps = float(max(layers, 1));
+	float dy = 1.0 / steps;
+	vec2 shift = (view_uv / view_n) * height_t;
+	float y = 1.0;
+	vec2 prev_uv = tile_uv0;
+	float prev_y = 1.0;
+	float prev_h = tile_height(tile_uv0, lod, contrast);
+	vec2 cand = tile_uv0;
+	float cand_h = prev_h;
+	bool hit = false;
+	for (int i = 0; i < 16; i++) {
+		if (i >= layers) {
+			break;
+		}
+		y -= dy;
+		cand = tile_uv0 - shift * (1.0 - y);
+		cand_h = tile_height(cand, lod, contrast);
+		if (cand_h >= y) {
+			hit = true;
+			break;
+		}
+		prev_uv = cand;
+		prev_y = y;
+		prev_h = cand_h;
+	}
+	if (!hit) {
+		return cand;
+	}
+	float d_prev = prev_y - prev_h;
+	float d_hit = y - cand_h;
+	float w = clamp(d_prev / max(d_prev - d_hit, 1e-4), 0.0, 1.0);
+	return mix(prev_uv, cand, w);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -146,8 +223,21 @@ void fragment() {
 	vec3 line_c = line_color;
 	float lstr = clamp(line_strength, 0.0, 1.0);
 
-	// Generated albedo tile: one hardware-filtered sample with mip + anisotropy.
-	vec3 tx = texture(surface_tex, uv / max(tex_tile_m, 0.05)).rgb;
+	// Generated albedo tile: tile-space uv, shifted by parallax occlusion mapping when
+	// the surface carries a texture and the pixel footprint can still resolve the relief.
+	vec2 tile_uv = uv / max(tex_tile_m, 0.05);
+	float pom_fade = clamp(1.0 - foot * 130.0, 0.0, 1.0);
+	if (pom_strength > 0.001 && pom_layers > 1 && pom_fade > 0.01 && tex_strength > 0.01) {
+		vec3 vdir_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		// View ray in the active planar projection's basis (tangent uv components, normal).
+		vec2 v_uv = top_like ? vdir_w.xz : (abs(wn.x) > abs(wn.z) ? vdir_w.zy : vdir_w.xy);
+		float v_n = max(abs(dot(vdir_w, wn)), 0.22);
+		float pom_lod = max(log2(max(foot * 1024.0 / max(tex_tile_m, 0.05), 0.001)), 0.0);
+		float height_t = (pom_depth * tex_relief * pom_strength * pom_fade) / max(tex_tile_m, 0.05);
+		tile_uv = pom_tile_uv(tile_uv, v_uv, v_n, height_t, pom_contrast, pom_layers, pom_lod);
+	}
+	// One hardware-filtered sample with mip + anisotropy.
+	vec3 tx = texture(surface_tex, tile_uv).rgb;
 	// tv: signed luminance deviation from the tile mean (-1..1); also the height field.
 	float tv = (dot(tx, vec3(0.299, 0.587, 0.114)) - 0.5) * 2.0 * tex_strength;
 	// tx_d: tile colour around 1.0 so base_color keeps driving the palette.
@@ -329,6 +419,27 @@ void fragment() {
 		rough = clamp(rough + 0.06 * (1.0 - contact), 0.0, 1.0);
 	}
 
+	// Clearcoat flake sparkle: sparse tilted micro-flakes embedded in the lacquer glint
+	// when their normal lines up with the sun/view half-vector. Gated on the sun-facing
+	// side (shadow-side flakes stay dark) and faded once flakes go sub-pixel.
+	vec3 flake_glint = vec3(0.0);
+	if (flake_strength > 0.001) {
+		float flake_px = 1.0 / max(foot * FLAKE_FREQ, 1e-5);
+		float flake_fade = smoothstep(1.15, 2.2, flake_px);
+		if (flake_fade > 0.001) {
+			vec3 fcell = floor(world_pos * FLAKE_FREQ);
+			vec3 frnd = hash33(fcell);
+			vec3 fn = normalize(wn + (frnd - 0.5) * (2.0 * FLAKE_TILT));
+			vec3 to_eye_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+			vec3 sun_w = normalize(KEY_SUN_DIR);
+			vec3 hvec = normalize(sun_w + to_eye_w);
+			float glint = pow(max(dot(fn, hvec), 0.0), 64.0);
+			float gate = step(0.62, hash13(fcell + 11.0));
+			float sun_facing = clamp(dot(wn, sun_w) * 1.4 + 0.15, 0.0, 1.0);
+			flake_glint = vec3(1.0, 0.96, 0.90) * glint * gate * sun_facing * flake_strength * flake_fade * 0.7;
+		}
+	}
+
 	// Tangent-free micro-normal (screen-space derivatives of view-space position + height).
 	vec3 bn = normalize(NORMAL);
 	vec3 dpdx = dFdx(VERTEX);
@@ -349,4 +460,7 @@ void fragment() {
 	ROUGHNESS = clamp(rough, 0.0, 1.0);
 	METALLIC = clamp(metal, 0.0, 1.0);
 	AO = clamp(ao, 0.0, 1.0);
+	EMISSION = flake_glint;
+	CLEARCOAT = clamp(clearcoat, 0.0, 1.0);
+	CLEARCOAT_ROUGHNESS = 0.08;
 }

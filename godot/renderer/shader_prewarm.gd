@@ -176,6 +176,7 @@ func _build_environment() -> Environment:
 	mat.set_shader_parameter("scenery_far_color", b["far"])
 	mat.set_shader_parameter("scenery_height", float(b["height"]))
 	mat.set_shader_parameter("scenery_lights", float(b["lights"]))
+	mat.set_shader_parameter("ray_strength", float(b.get("rays", 0.0)))
 
 	var sky := Sky.new()
 	sky.sky_material = mat
@@ -213,6 +214,22 @@ func _build_environment() -> Environment:
 	env.fog_density = OTLWorldEnv.FOG_DENSITY
 	env.fog_sky_affect = OTLWorldEnv.FOG_SKY_AFFECT
 	env.fog_sun_scatter = OTLWorldEnv.FOG_SUN_SCATTER
+	env.ssr_enabled = true
+	env.ssr_max_steps = OTLWorldEnv.SSR_MAX_STEPS
+	env.ssr_fade_in = OTLWorldEnv.SSR_FADE_IN
+	env.ssr_fade_out = OTLWorldEnv.SSR_FADE_OUT
+	env.ssr_depth_tolerance = OTLWorldEnv.SSR_DEPTH_TOLERANCE
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = OTLWorldEnv.VOLUMETRIC_FOG_DENSITY
+	env.volumetric_fog_albedo = OTLWorldEnv._fog_albedo(OTLWorldEnv.FOG_LIGHT_COLOR)
+	env.volumetric_fog_anisotropy = OTLWorldEnv.VOLUMETRIC_FOG_ANISOTROPY
+	env.volumetric_fog_length = OTLWorldEnv.VOLUMETRIC_FOG_LENGTH
+	env.volumetric_fog_detail_spread = OTLWorldEnv.VOLUMETRIC_FOG_DETAIL_SPREAD
+	env.volumetric_fog_ambient_inject = OTLWorldEnv.VOLUMETRIC_FOG_AMBIENT_INJECT
+	env.volumetric_fog_gi_inject = OTLWorldEnv.VOLUMETRIC_FOG_GI_INJECT
+	env.volumetric_fog_sky_affect = OTLWorldEnv.VOLUMETRIC_FOG_SKY_AFFECT
+	env.volumetric_fog_temporal_reprojection_enabled = true
+	env.volumetric_fog_temporal_reprojection_amount = OTLWorldEnv.VOLUMETRIC_FOG_TEMPORAL_AMOUNT
 	env.adjustment_enabled = true
 	env.adjustment_brightness = OTLWorldEnv.ADJ_BRIGHTNESS
 	env.adjustment_contrast = OTLWorldEnv.ADJ_CONTRAST

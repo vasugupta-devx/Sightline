@@ -15,6 +15,12 @@ extends Node3D
 ##   --backdrop=K     backdrop mood: a key from OTLWorldEnv.BACKDROP_ORDER, a comma list,
 ##                    or "all" (one screenshot per backdrop; file suffix _<key>). Default:
 ##                    the built-in dusk backdrop with no override.
+##   --pom=N          parallax occlusion mapping march layers (1 = off; default: shader default).
+##   --refl=0|1       fit the arena reflection probe (default 1).
+##   --ssr=0|1        override screen-space reflections (default: environment default).
+##   --vol=0|1        override volumetric fog (default: environment default).
+##   --yaw=DEG        extra camera yaw (degrees) relative to the arena spawn view.
+##   --pitch=DEG      extra camera pitch (degrees, positive = look up).
 ##
 ## For every arena it prints one `PREVIEW <arena> ...` line with draw calls, primitives,
 ## objects, static memory, VRAM and (if measured) avg / p50 / 1% low FPS.
@@ -31,6 +37,12 @@ var _fps_ms: int = 2500
 var _show_targets: bool = true
 var _tag: String = "preview"
 var _backdrops: Array[String] = []
+var _pom_layers: int = -1
+var _use_probe: bool = true
+var _use_ssr: int = -1
+var _use_vol: int = -1
+var _yaw_deg: float = 0.0
+var _pitch_deg: float = 0.0
 
 var _rig: OTLLightingRig = null
 var _camera: Camera3D = null
@@ -40,6 +52,8 @@ var _targets: Array[OTLTargetVisual] = []
 
 func _ready() -> void:
 	_parse_args()
+	if _pom_layers >= 0:
+		OTLMapMaterials.set_pom_quality(_pom_layers, 1.0 if _pom_layers > 1 else 0.0)
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 
 	_rig = OTLLightingRig.new()
@@ -83,6 +97,18 @@ func _parse_args() -> void:
 			_show_targets = a.trim_prefix("--targets=") != "0"
 		elif a.begins_with("--tag="):
 			_tag = a.trim_prefix("--tag=")
+		elif a.begins_with("--pom="):
+			_pom_layers = maxi(1, int(a.trim_prefix("--pom=")))
+		elif a.begins_with("--refl="):
+			_use_probe = a.trim_prefix("--refl=") != "0"
+		elif a.begins_with("--ssr="):
+			_use_ssr = 1 if a.trim_prefix("--ssr=") != "0" else 0
+		elif a.begins_with("--vol="):
+			_use_vol = 1 if a.trim_prefix("--vol=") != "0" else 0
+		elif a.begins_with("--yaw="):
+			_yaw_deg = float(a.trim_prefix("--yaw="))
+		elif a.begins_with("--pitch="):
+			_pitch_deg = float(a.trim_prefix("--pitch="))
 		elif a.begins_with("--backdrop="):
 			_backdrops.clear()
 			var raw: String = a.trim_prefix("--backdrop=").strip_edges().to_lower()
@@ -120,7 +146,16 @@ func _preview_arena(arena_id: String) -> void:
 	add_child(_arena)
 	var spawn: Transform3D = _arena.get_spawn_transform()
 	var eye := Vector3(spawn.origin.x, spawn.origin.y + EYE_HEIGHT, spawn.origin.z)
-	_camera.global_transform = Transform3D(spawn.basis, eye)
+	if _use_probe:
+		_rig.fit_reflection_probe(_arena, eye)
+	if _use_ssr >= 0:
+		_rig.get_world_env().set_ssr(_use_ssr == 1)
+	if _use_vol >= 0:
+		_rig.get_world_env().set_volumetric_fog(_use_vol == 1)
+	var view_basis: Basis = spawn.basis
+	if absf(_yaw_deg) > 0.001 or absf(_pitch_deg) > 0.001:
+		view_basis = spawn.basis * Basis.from_euler(Vector3(deg_to_rad(_pitch_deg), deg_to_rad(_yaw_deg), 0.0))
+	_camera.global_transform = Transform3D(view_basis, eye)
 
 	if _show_targets:
 		_place_sample_targets(arena_id)

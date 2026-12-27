@@ -24,6 +24,9 @@ uniform vec3 scenery_color : source_color = vec3(0.035, 0.045, 0.065);
 uniform vec3 scenery_far_color : source_color = vec3(0.085, 0.105, 0.145);
 uniform float scenery_height : hint_range(0.0, 1.0) = 0.30;
 uniform float scenery_lights : hint_range(0.0, 2.0) = 0.0;
+// Crepuscular god rays: soft light streaks fanning out from the sun (0 = off). Driven per
+// backdrop by OTLWorldEnv.BACKDROPS "rays"; purely analytic, no extra passes.
+uniform float ray_strength : hint_range(0.0, 2.0) = 0.0;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -163,6 +166,24 @@ void sky() {
 	float halo = pow(sd, 10.0) * 0.28 + pow(sd, 90.0) * 0.55;
 	float disc = smoothstep(0.99935, 0.99975, sd) * 3.2;
 	col += sun_color * sun_energy * above * (halo + disc) * 0.35;
+
+	// God rays: angular streak noise around the sun axis, drifting slowly, fading near the
+	// disc and at the horizon, and softened where cloud cover sits between view and sun.
+	if (ray_strength > 0.001 && sd > 0.30) {
+		vec3 up_ref = abs(s.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+		vec3 su = normalize(cross(up_ref, s));
+		vec3 sv = cross(s, su);
+		vec2 rel = vec2(dot(d, su), dot(d, sv)) / max(sd, 0.08);
+		float ang = atan(rel.y, rel.x);
+		float drift = TIME * 0.025;
+		float r1 = value_noise(vec2(ang * 2.6 + drift, 11.7));
+		float r2 = value_noise(vec2(ang * 6.3 - drift * 0.7, 4.1));
+		float r3 = value_noise(vec2(ang * 13.0 + drift * 0.4, 9.3));
+		float streak = smoothstep(0.40, 0.78, r1 * 0.55 + r2 * 0.30 + r3 * 0.15);
+		float fan = smoothstep(0.34, 0.62, sd) * (1.0 - smoothstep(0.972, 0.998, sd));
+		float horizon = smoothstep(0.0, 0.10, d.y) * (1.0 - cloud_cover * 0.55);
+		col += sun_color * streak * fan * horizon * ray_strength * (0.40 + 0.05 * sun_energy);
+	}
 
 	// Horizon scenery silhouette (procedural backdrop: mountains / skyline / hills).
 	// Drawn after the sky glow but before the below-horizon ground bounce so the skylines

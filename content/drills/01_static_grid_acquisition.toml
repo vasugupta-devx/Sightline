@@ -1,0 +1,78 @@
+schema_version = 1
+id = "01_static_grid_acquisition"
+number = 1
+title = "Static Grid Acquisition"
+archetype = "static_grid_acquisition"
+summary = "Snap between static targets in a 3x3 grid at mid range to train clean, unhurried first-click accuracy."
+tags = ["acquisition", "grid", "fundamentals", "accuracy"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "warmup"
+duration_s = 60.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "accuracy"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-11.0, 0.0, -13.0]
+bounds_max = [11.0, 3.2, 8.0]
+
+[params]
+target_count = 1
+grid_cols = 3
+grid_rows = 3
+grid_spacing_m = 1.8
+grid_center = [0.0, 1.7, -11.0]
+target_radius_m = 0.34
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.15
+reaction_window_ms = 650
+
+[scoring]
+points_per_hit = 10.0
+points_per_kill = 100.0
+combo_bonus_per_stack = 0.05
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tight targets and a strict reaction window; the default calibration for tactical shooters."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.2
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Larger targets and a longer window, tuned for sustained arena duels."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Mixed-range pacing with a slightly forgiving reaction window."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Deliberate first-shot discipline; higher score multiplier, no room for sloppy clicks."

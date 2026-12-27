@@ -1,0 +1,24 @@
+[package]
+name = "gdext_bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Thin godot-rust (gdext) bridge exposing input_cal, sim_core and telemetry to Godot 4."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["godot"]
+# The `godot` feature compiles the actual GDExtension classes. Disable it
+# (`--no-default-features`) for a fast, toolchain-light contract test run.
+godot = ["dep:godot"]
+
+[dependencies]
+input_cal = { path = "../input_cal" }
+sim_core = { path = "../sim_core" }
+telemetry = { path = "../telemetry" }
+sens_ml = { path = "../sens_ml" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+godot = { workspace = true, optional = true }

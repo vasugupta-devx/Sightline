@@ -1,0 +1,78 @@
+schema_version = 1
+id = "19_moving_target_projectile_lead"
+number = 19
+title = "Moving-Target Projectile Lead"
+archetype = "moving_target_projectile_lead"
+summary = "Hit a strafing target with a slow travelling round: aim where it will be, not where it is."
+tags = ["lead", "projectile", "moving-target", "tracking", "prediction"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "dmr_precision"
+mod_required = ""
+axis = "tracking"
+
+[arena]
+map = "long_lane_arena"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-6.5, 0.0, -4.0]
+bounds_max = [6.5, 2.0, 5.0]
+
+[params]
+target_count = 1
+line_half_width_m = 5.0
+grid_center = [0.0, 1.7, -12.0]
+target_speed_mps = 3.0
+projectile_speed_mps = 25.0
+target_radius_m = 0.85
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.25
+reaction_window_ms = 900
+
+[scoring]
+points_per_hit = 15.0
+points_per_kill = 140.0
+combo_bonus_per_stack = 0.06
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 1.0
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Full-speed strafe with a tighter target; the lead grows with distance, so track the swing."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.2
+exposure_scale = 1.15
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Faster projectile-duel strafing with a larger target sphere."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Slightly quicker target with a forgiving window."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Calmer target, higher score weighting; a clean lead is worth more than a lucky hit."

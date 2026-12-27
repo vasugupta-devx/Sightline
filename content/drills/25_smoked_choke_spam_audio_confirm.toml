@@ -1,0 +1,71 @@
+schema_version = 1
+id = "25_smoked_choke_spam_audio_confirm"
+number = 25
+title = "Smoked Choke Spam & Audio Confirm"
+archetype = "smoked_choke_spam_audio_confirm"
+summary = "Two targets appear around a smoked choke. Snap to each audio cue, confirm with sound and clear the angle before the next contact."
+tags = ["audio", "smoke", "spam", "reaction", "cue"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "pro"
+duration_s = 60.0
+weapon = "smg_rush"
+mod_required = ""
+axis = "reaction"
+
+[arena]
+map = "cqb_duel_box"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-8.0, 0.0, -8.0]
+bounds_max = [8.0, 2.4, 8.0]
+
+[params]
+target_count = 2
+audio_cues = 2
+grid_center = [0.0, 1.6, -7.0]
+target_radius_m = 0.36
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.3
+bot_hidden_ms = 250
+reaction_window_ms = 800
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tight heads and a short confirm window; trust the cue over the smoke."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.2
+score_multiplier = 0.9
+notes = "Wider targets and a longer window to learn the cue-to-angle snap."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.1
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Slightly more hp so a single body spray will not confirm the kill."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 1.0
+target_speed_scale = 0.95
+exposure_scale = 0.9
+reaction_window_scale = 0.95
+score_multiplier = 1.0
+notes = "Same audio-cued choke with a slightly shorter exposure window."

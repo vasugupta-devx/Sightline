@@ -1,0 +1,19 @@
+; Open Tactical Lab — godot-rust (gdext 0.5) extension manifest.
+; The native library is built from crates/gdext_bridge (tools/setup.ps1 / tools/setup.sh) and
+; copied to res://bin/. Only the Windows x86_64 DLL is shipped prebuilt in the repo; the other
+; entries are placeholders for builds on those platforms.
+
+[configuration]
+
+entry_symbol = "otl_bridge_init"
+compatibility_minimum = "4.3"
+reloadable = true
+
+[libraries]
+
+windows.debug.x86_64 = "res://bin/gdext_bridge.dll"
+windows.release.x86_64 = "res://bin/gdext_bridge.dll"
+linux.debug.x86_64 = "res://bin/libgdext_bridge.so"
+linux.release.x86_64 = "res://bin/libgdext_bridge.so"
+macos.debug = "res://bin/libgdext_bridge.dylib"
+macos.release = "res://bin/libgdext_bridge.dylib"

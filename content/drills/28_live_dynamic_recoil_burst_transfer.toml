@@ -1,0 +1,73 @@
+schema_version = 1
+id = "28_live_dynamic_recoil_burst_transfer"
+number = 28
+title = "Live Dynamic Recoil Burst Transfer"
+archetype = "live_dynamic_recoil_burst_transfer"
+summary = "Spray a short burst onto a grid cell, then transfer the recoil-compensated crosshair straight to the next cell without letting the spray die."
+tags = ["recoil", "burst", "spray-transfer", "recoil-reset"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "pro"
+duration_s = 60.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "recoil_reset"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-10.0, 0.0, -12.0]
+bounds_max = [10.0, 3.0, 6.0]
+
+[params]
+target_count = 3
+grid_cols = 3
+grid_rows = 2
+grid_spacing_m = 2.4
+grid_center = [0.0, 1.55, -10.0]
+line_half_width_m = 8.0
+target_radius_m = 0.4
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.15
+reaction_window_ms = 900
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tight cells and a short respawn; transfer fast or the spray resets in open air."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.2
+score_multiplier = 0.9
+notes = "Wider cells and more hp for learning the burst arc."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.1
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "The same grid with slightly softer body hp."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 1.0
+target_speed_scale = 0.95
+exposure_scale = 0.9
+reaction_window_scale = 0.95
+score_multiplier = 1.0
+notes = "Same grid transfer at a tighter exposure scale for extraction pacing."

@@ -1,0 +1,25 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Godot
+godot/.godot/
+godot/android/
+*.translation
+*.uid
+*.pck
+*.log
+
+# Local runtime data
+*.db
+*.db-wal
+*.db-shm
+/dist/
+/size-report.txt
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

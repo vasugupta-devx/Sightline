@@ -1,0 +1,3711 @@
+# Open Tactical Lab - weapon database (schema v2, see content/schemas/weapons.schema.md)
+#
+# ORIGINAL game-design numbers tuned for aim training. Names are descriptive only; no
+# commercial weapon, game title or brand is reproduced. game_ref is a plain data tag
+# recording which genre archetype a profile is modelled after (otl_original = v0.1-v0.3 set).
+#
+# Recoil models:
+#   legacy        - procedural curve from [weapons.recoil] (the 19 original weapons)
+#   fixed_pattern - hand-authored per-bullet spray = [[yaw_deg, pitch_deg], ...] (Mode A)
+#   seeded_sway   - deterministic seeded climb + sway window from [weapons.sway] (Mode B)
+#
+# Reset fields: after the last shot, recoil.reset_delay_s elapses before recoil.reset_speed
+# (progress per second, 0..1) starts recovering the recoil. reset_ready_ms in the HUD is
+# (reset_delay_s + 1 / reset_speed) * 1000.
+
+schema_version = 2
+
+[[weapons]]
+id = "ar_standard"
+name = "Standard Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 600.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 30
+reserve = 90
+reload_s = 2.2
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.18
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 3.0
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 4.0
+game_ref = "otl_original"
+archetype = "balanced_auto_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.9
+per_shot_yaw_deg = 0.35
+max_shots = 12
+pattern_seed = 7
+yaw_frequency = 0.55
+reset_delay_s = 0.18
+reset_speed = 14.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "smg_rush"
+name = "Compact SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 840.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 22.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.9
+magazine = 35
+reserve = 105
+reload_s = 1.9
+first_shot_spread_deg = 0.35
+bloom_per_shot_deg = 0.22
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "otl_original"
+archetype = "compact_rush_smg"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.42
+per_shot_yaw_deg = 0.5
+max_shots = 16
+pattern_seed = 21
+yaw_frequency = 0.7
+reset_delay_s = 0.14
+reset_speed = 16.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "dmr_precision"
+name = "Marksman Rifle"
+class = "dmr"
+fire_mode = "single"
+rpm = 320.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 55.0
+headshot_multiplier = 2.2
+leg_multiplier = 0.8
+magazine = 10
+reserve = 40
+reload_s = 2.4
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.35
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 3.5
+moving_spread_multiplier = 8.0
+air_spread_multiplier = 5.0
+game_ref = "otl_original"
+archetype = "marksman_single_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.35
+per_shot_yaw_deg = 0.4
+max_shots = 8
+pattern_seed = 33
+yaw_frequency = 0.5
+reset_delay_s = 0.28
+reset_speed = 6.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "sniper_bolt"
+name = "Bolt-Action Rifle"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 48.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 115.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.9
+magazine = 5
+reserve = 25
+reload_s = 2.8
+first_shot_spread_deg = 0.01
+bloom_per_shot_deg = 0.6
+bloom_max_deg = 1.5
+bloom_recovery_per_s = 2.0
+moving_spread_multiplier = 10.0
+air_spread_multiplier = 6.0
+game_ref = "otl_original"
+archetype = "bolt_action_sniper"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 2.6
+per_shot_yaw_deg = 0.6
+max_shots = 5
+pattern_seed = 41
+yaw_frequency = 0.4
+reset_delay_s = 0.45
+reset_speed = 2.5
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "lmg_suppress"
+name = "Light Machine Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 680.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 1.8
+leg_multiplier = 0.8
+magazine = 80
+reserve = 160
+reload_s = 4.2
+first_shot_spread_deg = 0.22
+bloom_per_shot_deg = 0.16
+bloom_max_deg = 2.8
+bloom_recovery_per_s = 2.5
+moving_spread_multiplier = 7.0
+air_spread_multiplier = 5.0
+game_ref = "otl_original"
+archetype = "suppression_light_machine_gun"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.62
+per_shot_yaw_deg = 0.48
+max_shots = 24
+pattern_seed = 13
+yaw_frequency = 0.65
+reset_delay_s = 0.32
+reset_speed = 8.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "pistol_service"
+name = "Service Pistol"
+class = "pistol"
+fire_mode = "single"
+rpm = 400.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 34.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.85
+magazine = 15
+reserve = 60
+reload_s = 1.6
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.3
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 4.0
+air_spread_multiplier = 4.0
+game_ref = "otl_original"
+archetype = "service_sidearm"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.85
+per_shot_yaw_deg = 0.3
+max_shots = 8
+pattern_seed = 5
+yaw_frequency = 0.45
+reset_delay_s = 0.16
+reset_speed = 12.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "long_range_tap_rifle"
+name = "Long-Range Tap Rifle"
+class = "marksman"
+fire_mode = "single"
+rpm = 110.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 68.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.7
+magazine = 10
+reserve = 40
+reload_s = 2.6
+first_shot_spread_deg = 0.02
+bloom_per_shot_deg = 0.5
+bloom_max_deg = 2.5
+bloom_recovery_per_s = 2.2
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 6.0
+game_ref = "otl_original"
+archetype = "long_range_tap_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.6
+per_shot_yaw_deg = 0.55
+max_shots = 10
+pattern_seed = 77
+yaw_frequency = 0.5
+reset_delay_s = 0.35
+reset_speed = 1.9
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "ar_heavy_battle"
+name = "Heavy Battle Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 540.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 34.0
+headshot_multiplier = 3.5
+leg_multiplier = 0.75
+magazine = 25
+reserve = 75
+reload_s = 2.4
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.24
+bloom_max_deg = 2.8
+bloom_recovery_per_s = 2.6
+moving_spread_multiplier = 6.5
+air_spread_multiplier = 4.5
+game_ref = "otl_original"
+archetype = "heavy_battle_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.25
+per_shot_yaw_deg = 0.42
+max_shots = 14
+pattern_seed = 101
+yaw_frequency = 0.5
+reset_delay_s = 0.24
+reset_speed = 9.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "ar_burst_carbine"
+name = "Burst Carbine"
+class = "rifle"
+fire_mode = "burst"
+rpm = 720.0
+burst_count = 3
+burst_delay_s = 0.055
+damage = 26.0
+headshot_multiplier = 3.2
+leg_multiplier = 0.8
+magazine = 24
+reserve = 72
+reload_s = 2.0
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.16
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 3.4
+moving_spread_multiplier = 5.5
+air_spread_multiplier = 4.0
+game_ref = "otl_original"
+archetype = "burst_carbine"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.72
+per_shot_yaw_deg = 0.3
+max_shots = 12
+pattern_seed = 102
+yaw_frequency = 0.6
+reset_delay_s = 0.2
+reset_speed = 11.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "smg_whisper"
+name = "Whisper SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 960.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 19.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 32
+reserve = 128
+reload_s = 1.8
+first_shot_spread_deg = 0.16
+bloom_per_shot_deg = 0.14
+bloom_max_deg = 2.6
+bloom_recovery_per_s = 3.8
+moving_spread_multiplier = 4.5
+air_spread_multiplier = 3.5
+game_ref = "otl_original"
+archetype = "high_rate_whisper_smg"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.36
+per_shot_yaw_deg = 0.46
+max_shots = 18
+pattern_seed = 103
+yaw_frequency = 0.75
+reset_delay_s = 0.12
+reset_speed = 18.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "smg_burst_pdw"
+name = "Burst PDW"
+class = "smg"
+fire_mode = "burst"
+rpm = 780.0
+burst_count = 2
+burst_delay_s = 0.06
+damage = 24.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 30
+reserve = 90
+reload_s = 1.9
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.15
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 3.5
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 3.8
+game_ref = "otl_original"
+archetype = "burst_pdw"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.48
+per_shot_yaw_deg = 0.4
+max_shots = 14
+pattern_seed = 104
+yaw_frequency = 0.65
+reset_delay_s = 0.15
+reset_speed = 15.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "dmr_field_marksman"
+name = "Field Marksman"
+class = "dmr"
+fire_mode = "single"
+rpm = 260.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 52.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.7
+magazine = 20
+reserve = 60
+reload_s = 2.3
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.42
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 2.4
+moving_spread_multiplier = 8.0
+air_spread_multiplier = 5.5
+game_ref = "otl_original"
+archetype = "field_marksman_carbine"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.15
+per_shot_yaw_deg = 0.45
+max_shots = 8
+pattern_seed = 105
+yaw_frequency = 0.45
+reset_delay_s = 0.25
+reset_speed = 7.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "sniper_scout"
+name = "Scout Carbine"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 64.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 88.0
+headshot_multiplier = 2.2
+leg_multiplier = 0.65
+magazine = 6
+reserve = 24
+reload_s = 2.4
+first_shot_spread_deg = 0.02
+bloom_per_shot_deg = 0.6
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 1.8
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 6.0
+game_ref = "otl_original"
+archetype = "scout_bolt_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 2.1
+per_shot_yaw_deg = 0.5
+max_shots = 5
+pattern_seed = 107
+yaw_frequency = 0.35
+reset_delay_s = 0.4
+reset_speed = 3.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "sniper_heavy"
+name = "Heavy Precision Rifle"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 36.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 140.0
+headshot_multiplier = 1.6
+leg_multiplier = 0.6
+magazine = 4
+reserve = 16
+reload_s = 3.1
+first_shot_spread_deg = 0.02
+bloom_per_shot_deg = 0.7
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 1.5
+moving_spread_multiplier = 10.0
+air_spread_multiplier = 7.0
+game_ref = "otl_original"
+archetype = "heavy_precision_rifle"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 3.4
+per_shot_yaw_deg = 0.75
+max_shots = 4
+pattern_seed = 108
+yaw_frequency = 0.3
+reset_delay_s = 0.55
+reset_speed = 2.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "lmg_belt_fed"
+name = "Belt-Fed LMG"
+class = "lmg"
+fire_mode = "auto"
+rpm = 760.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.75
+magazine = 60
+reserve = 120
+reload_s = 4.2
+first_shot_spread_deg = 0.2
+bloom_per_shot_deg = 0.16
+bloom_max_deg = 3.2
+bloom_recovery_per_s = 2.8
+moving_spread_multiplier = 7.0
+air_spread_multiplier = 5.0
+game_ref = "otl_original"
+archetype = "belt_fed_machine_gun"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.78
+per_shot_yaw_deg = 0.58
+max_shots = 28
+pattern_seed = 109
+yaw_frequency = 0.6
+reset_delay_s = 0.36
+reset_speed = 6.5
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "lmg_heavy_support"
+name = "Heavy Support Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 520.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 38.0
+headshot_multiplier = 3.2
+leg_multiplier = 0.7
+magazine = 40
+reserve = 80
+reload_s = 4.6
+first_shot_spread_deg = 0.14
+bloom_per_shot_deg = 0.26
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 2.2
+moving_spread_multiplier = 7.5
+air_spread_multiplier = 5.5
+game_ref = "otl_original"
+archetype = "heavy_support_machine_gun"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.05
+per_shot_yaw_deg = 0.52
+max_shots = 22
+pattern_seed = 110
+yaw_frequency = 0.5
+reset_delay_s = 0.4
+reset_speed = 5.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "pistol_magnum"
+name = "Service Magnum"
+class = "pistol"
+fire_mode = "single"
+rpm = 220.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 58.0
+headshot_multiplier = 2.8
+leg_multiplier = 0.8
+magazine = 6
+reserve = 30
+reload_s = 2.2
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.55
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 2.6
+moving_spread_multiplier = 8.0
+air_spread_multiplier = 5.5
+game_ref = "otl_original"
+archetype = "service_magnum"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 2.2
+per_shot_yaw_deg = 0.55
+max_shots = 6
+pattern_seed = 111
+yaw_frequency = 0.4
+reset_delay_s = 0.3
+reset_speed = 5.5
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "pistol_machine"
+name = "Machine Pistol"
+class = "pistol"
+fire_mode = "auto"
+rpm = 900.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 18.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.85
+magazine = 18
+reserve = 72
+reload_s = 1.7
+first_shot_spread_deg = 0.2
+bloom_per_shot_deg = 0.18
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 4.2
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 3.5
+game_ref = "otl_original"
+archetype = "machine_pistol"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.55
+per_shot_yaw_deg = 0.62
+max_shots = 16
+pattern_seed = 112
+yaw_frequency = 0.75
+reset_delay_s = 0.15
+reset_speed = 13.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "marksman_recon"
+name = "Recon Carbine"
+class = "marksman"
+fire_mode = "single"
+rpm = 180.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 62.0
+headshot_multiplier = 2.8
+leg_multiplier = 0.7
+magazine = 12
+reserve = 48
+reload_s = 2.5
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.45
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 2.0
+moving_spread_multiplier = 8.5
+air_spread_multiplier = 6.0
+game_ref = "otl_original"
+archetype = "recon_carbine"
+recoil_model = "legacy"
+
+[weapons.recoil]
+per_shot_pitch_deg = 1.45
+per_shot_yaw_deg = 0.48
+max_shots = 9
+pattern_seed = 113
+yaw_frequency = 0.45
+reset_delay_s = 0.3
+reset_speed = 3.2
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_rifle_heavy"
+name = "Pattern Assault Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 600.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 36.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 30
+reserve = 90
+reload_s = 2.4
+first_shot_spread_deg = 0.06
+bloom_per_shot_deg = 0.1
+bloom_max_deg = 1.4
+bloom_recovery_per_s = 3.5
+moving_spread_multiplier = 8.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_pattern_assault_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.05, 1.0],
+    [-0.11, 1.09],
+    [0.11, 1.18],
+    [-0.17, 1.27],
+    [0.17, 1.36],
+    [-0.23, 1.45],
+    [0.23, 1.54],
+    [0.23, 1.54],
+    [0.3, 1.44],
+    [0.37, 1.34],
+    [0.45, 1.24],
+    [0.52, 1.14],
+    [0.59, 1.04],
+    [0.59, 1.04],
+    [0.43, 0.98],
+    [0.28, 0.93],
+    [0.12, 0.87],
+    [-0.04, 0.82],
+    [-0.19, 0.76],
+    [-0.35, 0.7],
+    [-0.5, 0.65],
+    [-0.66, 0.59],
+    [-0.68, 0.59],
+    [-0.43, 0.56],
+    [-0.36, 0.54],
+    [-0.29, 0.51],
+    [-0.04, 0.49],
+    [0.17, 0.46],
+    [0.2, 0.44],
+    [0.32, 0.41],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 9.0
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 1.0
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_rifle_carbine"
+name = "Carbine Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 666.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 33.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 30
+reserve = 90
+reload_s = 2.3
+first_shot_spread_deg = 0.06
+bloom_per_shot_deg = 0.09
+bloom_max_deg = 1.2
+bloom_recovery_per_s = 3.8
+moving_spread_multiplier = 7.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_carbine_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.0, 0.8],
+    [0.08, 0.87],
+    [-0.16, 0.94],
+    [0.12, 1.01],
+    [0.06, 1.08],
+    [-0.27, 1.15],
+    [0.1, 1.15],
+    [0.16, 1.1],
+    [0.22, 1.06],
+    [0.28, 1.01],
+    [0.34, 0.97],
+    [0.4, 0.92],
+    [0.46, 0.88],
+    [0.52, 0.83],
+    [0.52, 0.83],
+    [0.38, 0.79],
+    [0.24, 0.76],
+    [0.1, 0.72],
+    [-0.04, 0.68],
+    [-0.18, 0.64],
+    [-0.32, 0.6],
+    [-0.46, 0.57],
+    [-0.6, 0.53],
+    [-0.62, 0.53],
+    [-0.38, 0.51],
+    [-0.35, 0.49],
+    [-0.24, 0.47],
+    [0.04, 0.44],
+    [0.12, 0.42],
+    [0.17, 0.4],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.26
+reset_speed = 10.0
+
+[weapons.ads]
+zoom = 1.12
+fire_rate_multiplier = 1.0
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_rifle_suppressed"
+name = "Suppressed Carbine"
+class = "rifle"
+fire_mode = "auto"
+rpm = 666.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 33.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 20
+reserve = 80
+reload_s = 2.6
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.08
+bloom_max_deg = 1.1
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 7.0
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_suppressed_carbine"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.0, 0.8],
+    [0.07, 0.87],
+    [-0.14, 0.94],
+    [0.11, 1.01],
+    [0.05, 1.08],
+    [-0.24, 1.15],
+    [0.09, 1.15],
+    [0.14, 1.1],
+    [0.2, 1.06],
+    [0.25, 1.01],
+    [0.31, 0.97],
+    [0.36, 0.92],
+    [0.41, 0.88],
+    [0.47, 0.83],
+    [0.47, 0.83],
+    [0.34, 0.79],
+    [0.22, 0.76],
+    [0.09, 0.72],
+    [-0.04, 0.68],
+    [-0.16, 0.64],
+    [-0.29, 0.6],
+    [-0.41, 0.57],
+    [-0.54, 0.53],
+    [-0.56, 0.53],
+    [-0.34, 0.51],
+    [-0.31, 0.49],
+    [-0.21, 0.47],
+    [0.03, 0.44],
+    [0.11, 0.42],
+    [0.15, 0.4],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.26
+reset_speed = 10.0
+
+[weapons.ads]
+zoom = 1.12
+fire_rate_multiplier = 1.0
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 25.0
+end_m = 45.0
+min_multiplier = 0.85
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_rifle_burst"
+name = "Bullpup Assault Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 666.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 25
+reserve = 75
+reload_s = 2.6
+first_shot_spread_deg = 0.07
+bloom_per_shot_deg = 0.11
+bloom_max_deg = 1.5
+bloom_recovery_per_s = 3.6
+moving_spread_multiplier = 7.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_bullpup_assault_rifle"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 28
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.24
+reset_speed = 10.5
+
+[weapons.sway]
+seed = 401
+climb_pitch = 0.95
+climb_shots = 4
+sustain_pitch = 0.62
+sway_yaw = 0.42
+sway_frequency = 0.31
+flip_after_shots = 7
+flip_jitter = 2
+shots = 28
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 1.0
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_rifle_budget"
+name = "Budget Assault Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 666.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.75
+magazine = 35
+reserve = 105
+reload_s = 3.0
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.12
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 3.4
+moving_spread_multiplier = 8.0
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_budget_assault_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.06, 1.1],
+    [-0.08, 1.18],
+    [-0.11, 1.26],
+    [0.13, 1.34],
+    [-0.16, 1.42],
+    [-0.18, 1.5],
+    [0.2, 1.58],
+    [-0.23, 1.66],
+    [0.15, 1.66],
+    [0.23, 1.56],
+    [0.32, 1.46],
+    [0.4, 1.36],
+    [0.48, 1.26],
+    [0.57, 1.16],
+    [0.65, 1.06],
+    [0.65, 1.06],
+    [0.48, 1.0],
+    [0.31, 0.94],
+    [0.14, 0.87],
+    [-0.03, 0.81],
+    [-0.19, 0.75],
+    [-0.36, 0.69],
+    [-0.53, 0.62],
+    [-0.7, 0.56],
+    [-0.68, 0.56],
+    [-0.43, 0.53],
+    [-0.45, 0.5],
+    [-0.14, 0.46],
+    [0.11, 0.43],
+    [0.09, 0.4],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.28
+reset_speed = 9.5
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 1.0
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_scoped_rifle_alpha"
+name = "Scoped Auto Rifle Alpha"
+class = "sniper"
+fire_mode = "single"
+rpm = 280.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 72.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 20
+reserve = 40
+reload_s = 3.2
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.25
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 8.0
+game_ref = "cs2"
+archetype = "cs2_scoped_auto_alpha"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 20
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.35
+reset_speed = 7.0
+
+[weapons.sway]
+seed = 411
+climb_pitch = 1.35
+climb_shots = 3
+sustain_pitch = 0.55
+sway_yaw = 0.35
+sway_frequency = 0.4
+flip_after_shots = 4
+flip_jitter = 1
+shots = 20
+
+[weapons.ads]
+zoom = 2.2
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.35
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_scoped_rifle_beta"
+name = "Scoped Auto Rifle Bravo"
+class = "sniper"
+fire_mode = "single"
+rpm = 240.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 80.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 10
+reserve = 30
+reload_s = 3.6
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.3
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 9.5
+air_spread_multiplier = 8.0
+game_ref = "cs2"
+archetype = "cs2_scoped_auto_bravo"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+spray = [
+    [0.12, 1.5],
+    [-0.14, 1.32],
+    [0.16, 1.16],
+    [-0.17, 1.02],
+    [0.19, 0.9],
+    [-0.21, 0.79],
+    [0.23, 0.7],
+    [-0.25, 0.61],
+    [0.26, 0.54],
+    [-0.28, 0.47],
+    [0.3, 0.42],
+    [-0.32, 0.37],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 12
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.38
+reset_speed = 6.5
+
+[weapons.ads]
+zoom = 2.4
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.35
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_compact"
+name = "Quick-Cycle SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 857.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 30
+reserve = 120
+reload_s = 2.1
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.12
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_quick_cycle_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.16
+reset_speed = 14.0
+
+[weapons.sway]
+seed = 421
+climb_pitch = 0.52
+climb_shots = 4
+sustain_pitch = 0.34
+sway_yaw = 0.5
+sway_frequency = 0.62
+flip_after_shots = 5
+flip_jitter = 2
+shots = 30
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 12.0
+end_m = 25.0
+min_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_tiny"
+name = "Micro SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 800.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 29.0
+headshot_multiplier = 2.4
+leg_multiplier = 0.8
+magazine = 30
+reserve = 100
+reload_s = 2.3
+first_shot_spread_deg = 0.14
+bloom_per_shot_deg = 0.14
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 3.2
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_micro_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.16
+reset_speed = 13.5
+
+[weapons.sway]
+seed = 422
+climb_pitch = 0.62
+climb_shots = 4
+sustain_pitch = 0.4
+sway_yaw = 0.66
+sway_frequency = 0.7
+flip_after_shots = 6
+flip_jitter = 3
+shots = 30
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 10.0
+end_m = 22.0
+min_multiplier = 0.5
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_belt"
+name = "Belt-Fed SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 857.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 50
+reserve = 100
+reload_s = 3.3
+first_shot_spread_deg = 0.14
+bloom_per_shot_deg = 0.11
+bloom_max_deg = 1.9
+bloom_recovery_per_s = 5.5
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_belt_fed_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 40
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.18
+reset_speed = 13.0
+
+[weapons.sway]
+seed = 423
+climb_pitch = 0.48
+climb_shots = 5
+sustain_pitch = 0.3
+sway_yaw = 0.58
+sway_frequency = 0.5
+flip_after_shots = 8
+flip_jitter = 2
+shots = 40
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 14.0
+end_m = 28.0
+min_multiplier = 0.65
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_heavy"
+name = "Heavy SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 666.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 35.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.8
+magazine = 25
+reserve = 100
+reload_s = 2.9
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.13
+bloom_max_deg = 1.9
+bloom_recovery_per_s = 4.5
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_heavy_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 25
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 12.0
+
+[weapons.sway]
+seed = 424
+climb_pitch = 0.72
+climb_shots = 4
+sustain_pitch = 0.44
+sway_yaw = 0.46
+sway_frequency = 0.44
+flip_after_shots = 6
+flip_jitter = 2
+shots = 25
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 13.0
+end_m = 25.0
+min_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_small"
+name = "Light SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 750.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 29.0
+headshot_multiplier = 2.4
+leg_multiplier = 0.8
+magazine = 30
+reserve = 120
+reload_s = 2.6
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.12
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_light_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.17
+reset_speed = 13.5
+
+[weapons.sway]
+seed = 425
+climb_pitch = 0.56
+climb_shots = 4
+sustain_pitch = 0.38
+sway_yaw = 0.52
+sway_frequency = 0.58
+flip_after_shots = 6
+flip_jitter = 2
+shots = 30
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 14.0
+end_m = 28.0
+min_multiplier = 0.65
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_smg_drum"
+name = "Drum SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 750.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 27.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 64
+reserve = 128
+reload_s = 3.2
+first_shot_spread_deg = 0.15
+bloom_per_shot_deg = 0.1
+bloom_max_deg = 1.9
+bloom_recovery_per_s = 5.5
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "cs2"
+archetype = "cs2_drum_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 40
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.18
+reset_speed = 13.0
+
+[weapons.sway]
+seed = 426
+climb_pitch = 0.5
+climb_shots = 5
+sustain_pitch = 0.32
+sway_yaw = 0.55
+sway_frequency = 0.47
+flip_after_shots = 8
+flip_jitter = 2
+shots = 40
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.72
+
+[weapons.falloff]
+start_m = 12.0
+end_m = 26.0
+min_multiplier = 0.55
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_hand_cannon"
+name = "Hand Cannon"
+class = "pistol"
+fire_mode = "single"
+rpm = 267.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 63.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.85
+magazine = 7
+reserve = 35
+reload_s = 2.2
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.9
+bloom_max_deg = 3.2
+bloom_recovery_per_s = 6.5
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 8.0
+game_ref = "cs2"
+archetype = "cs2_hand_cannon"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+spray = [
+    [0.22, 2.4],
+    [-0.25, 2.06],
+    [0.29, 1.78],
+    [-0.32, 1.53],
+    [0.35, 1.31],
+    [-0.39, 1.13],
+    [0.42, 0.97],
+    [-0.45, 0.84],
+    [0.48, 0.72],
+    [-0.52, 0.62],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 10
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.32
+reset_speed = 8.0
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_suppressed"
+name = "Suppressed Service Pistol"
+class = "pistol"
+fire_mode = "single"
+rpm = 352.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 35.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.85
+magazine = 12
+reserve = 24
+reload_s = 2.2
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.35
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 7.0
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_suppressed_service_pistol"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 12
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.22
+reset_speed = 11.0
+
+[weapons.sway]
+seed = 431
+climb_pitch = 1.05
+climb_shots = 3
+sustain_pitch = 0.55
+sway_yaw = 0.22
+sway_frequency = 0.3
+flip_after_shots = 4
+flip_jitter = 1
+shots = 12
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.65
+
+[weapons.falloff]
+start_m = 18.0
+end_m = 40.0
+min_multiplier = 0.7
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_spray"
+name = "Spray Sidearm"
+class = "pistol"
+fire_mode = "single"
+rpm = 400.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 20
+reserve = 120
+reload_s = 2.2
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.45
+bloom_max_deg = 2.8
+bloom_recovery_per_s = 9.0
+moving_spread_multiplier = 4.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_spray_sidearm"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 20
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.18
+reset_speed = 12.0
+
+[weapons.sway]
+seed = 432
+climb_pitch = 0.85
+climb_shots = 3
+sustain_pitch = 0.42
+sway_yaw = 0.4
+sway_frequency = 0.52
+flip_after_shots = 5
+flip_jitter = 2
+shots = 20
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 15.0
+end_m = 30.0
+min_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_compact"
+name = "Compact Pistol"
+class = "pistol"
+fire_mode = "single"
+rpm = 400.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 38.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 13
+reserve = 26
+reload_s = 2.2
+first_shot_spread_deg = 0.06
+bloom_per_shot_deg = 0.5
+bloom_max_deg = 2.6
+bloom_recovery_per_s = 8.0
+moving_spread_multiplier = 5.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_compact_pistol"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+spray = [
+    [0.16, 1.7],
+    [-0.18, 1.44],
+    [0.21, 1.23],
+    [-0.23, 1.04],
+    [0.26, 0.89],
+    [-0.28, 0.75],
+    [0.3, 0.64],
+    [-0.33, 0.54],
+    [0.35, 0.46],
+    [-0.38, 0.39],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 10
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 11.5
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 18.0
+end_m = 40.0
+min_multiplier = 0.7
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_fast"
+name = "High-Cadence Sidearm"
+class = "pistol"
+fire_mode = "single"
+rpm = 400.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 32.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 20
+reserve = 100
+reload_s = 2.2
+first_shot_spread_deg = 0.07
+bloom_per_shot_deg = 0.4
+bloom_max_deg = 2.5
+bloom_recovery_per_s = 9.0
+moving_spread_multiplier = 4.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_high_cadence_sidearm"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 20
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 11.5
+
+[weapons.sway]
+seed = 433
+climb_pitch = 0.95
+climb_shots = 3
+sustain_pitch = 0.48
+sway_yaw = 0.32
+sway_frequency = 0.44
+flip_after_shots = 5
+flip_jitter = 1
+shots = 20
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 18.0
+end_m = 40.0
+min_multiplier = 0.7
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_light_auto"
+name = "Light Auto Pistol"
+class = "pistol"
+fire_mode = "auto"
+rpm = 600.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 28.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 20
+reserve = 120
+reload_s = 2.4
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.22
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 7.0
+moving_spread_multiplier = 4.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_light_auto_pistol"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+spray = [
+    [0.0, 0.49],
+    [0.05, 0.52],
+    [0.1, 0.56],
+    [-0.15, 0.59],
+    [-0.2, 0.63],
+    [0.25, 0.66],
+    [-0.3, 0.7],
+    [-0.35, 0.73],
+    [0.05, 0.39],
+    [0.24, 0.4],
+    [0.27, 0.42],
+    [0.25, 0.39],
+    [0.2, 0.43],
+    [0.13, 0.41],
+    [-0.11, 0.35],
+    [-0.09, 0.45],
+    [-0.21, 0.43],
+    [-0.3, 0.41],
+    [-0.28, 0.37],
+    [-0.23, 0.34],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 20
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.18
+reset_speed = 12.0
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 12.0
+end_m = 28.0
+min_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_pistol_dual"
+name = "Dual Pistols"
+class = "pistol"
+fire_mode = "burst"
+rpm = 400.0
+burst_count = 2
+burst_delay_s = 0.03
+damage = 38.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 30
+reserve = 120
+reload_s = 2.9
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.3
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 8.0
+moving_spread_multiplier = 4.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_dual_pistols"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 15
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 11.5
+
+[weapons.sway]
+seed = 434
+climb_pitch = 0.95
+climb_shots = 3
+sustain_pitch = 0.5
+sway_yaw = 0.55
+sway_frequency = 0.55
+flip_after_shots = 4
+flip_jitter = 1
+shots = 15
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 15.0
+end_m = 30.0
+min_multiplier = 0.65
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_lmg_light"
+name = "Standard Machine Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 750.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 32.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.8
+magazine = 100
+reserve = 200
+reload_s = 5.0
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.1
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_standard_machine_gun"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+spray = [
+    [0.0, 0.56],
+    [0.05, 0.6],
+    [0.1, 0.64],
+    [0.15, 0.68],
+    [0.2, 0.72],
+    [-0.25, 0.76],
+    [0.3, 0.8],
+    [-0.35, 0.84],
+    [0.16, 0.4],
+    [0.08, 0.34],
+    [0.01, 0.41],
+    [0.09, 0.44],
+    [0.18, 0.37],
+    [0.34, 0.46],
+    [0.3, 0.45],
+    [0.17, 0.34],
+    [0.05, 0.4],
+    [0.05, 0.45],
+    [-0.09, 0.36],
+    [-0.18, 0.35],
+    [-0.3, 0.39],
+    [-0.29, 0.38],
+    [-0.25, 0.36],
+    [-0.12, 0.44],
+    [-0.1, 0.43],
+    [-0.08, 0.46],
+    [-0.21, 0.43],
+    [-0.28, 0.41],
+    [0.28, 0.35],
+    [0.15, 0.44],
+    [0.14, 0.45],
+    [0.05, 0.39],
+    [0.12, 0.39],
+    [0.23, 0.46],
+    [0.26, 0.34],
+    [0.34, 0.43],
+    [0.19, 0.4],
+    [0.12, 0.41],
+    [-0.05, 0.37],
+    [-0.12, 0.41],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 40
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.24
+reset_speed = 9.5
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.92
+recoil_multiplier = 0.88
+spread_multiplier = 0.65
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_lmg_heavy"
+name = "Heavy Assault Machine Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 800.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 35.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.8
+magazine = 150
+reserve = 300
+reload_s = 5.7
+first_shot_spread_deg = 0.11
+bloom_per_shot_deg = 0.11
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 6.5
+air_spread_multiplier = 6.0
+game_ref = "cs2"
+archetype = "cs2_heavy_assault_machine_gun"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+spray = [
+    [0.0, 0.63],
+    [-0.05, 0.68],
+    [-0.1, 0.72],
+    [0.15, 0.77],
+    [-0.2, 0.81],
+    [-0.25, 0.85],
+    [0.3, 0.9],
+    [-0.35, 0.95],
+    [0.16, 0.41],
+    [0.09, 0.43],
+    [0.18, 0.51],
+    [0.31, 0.51],
+    [0.4, 0.39],
+    [0.3, 0.46],
+    [0.25, 0.41],
+    [0.15, 0.46],
+    [0.13, 0.49],
+    [0.18, 0.46],
+    [0.26, 0.47],
+    [0.34, 0.51],
+    [0.38, 0.49],
+    [0.16, 0.47],
+    [-0.08, 0.49],
+    [-0.13, 0.41],
+    [-0.22, 0.45],
+    [-0.29, 0.51],
+    [-0.37, 0.45],
+    [-0.27, 0.47],
+    [-0.22, 0.42],
+    [-0.12, 0.46],
+    [-0.07, 0.46],
+    [-0.14, 0.44],
+    [-0.34, 0.45],
+    [-0.38, 0.52],
+    [-0.33, 0.44],
+    [-0.15, 0.51],
+    [0.08, 0.45],
+    [0.13, 0.4],
+    [0.17, 0.41],
+    [0.27, 0.43],
+    [0.32, 0.43],
+    [0.32, 0.39],
+    [0.22, 0.49],
+    [0.12, 0.41],
+    [0.07, 0.39],
+    [0.22, 0.49],
+    [0.34, 0.44],
+    [0.36, 0.45],
+    [0.38, 0.46],
+    [0.19, 0.48],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 50
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.26
+reset_speed = 9.0
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.92
+recoil_multiplier = 0.88
+spread_multiplier = 0.65
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_sniper_heavy"
+name = "Heavy Bolt Sniper"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 41.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 115.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.85
+magazine = 5
+reserve = 30
+reload_s = 3.7
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.9
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 3.0
+moving_spread_multiplier = 10.0
+air_spread_multiplier = 9.0
+game_ref = "cs2"
+archetype = "cs2_heavy_bolt_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 5
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.4
+reset_speed = 6.0
+
+[weapons.sway]
+seed = 451
+climb_pitch = 2.6
+climb_shots = 1
+sustain_pitch = 1.2
+sway_yaw = 0.3
+sway_frequency = 0.25
+flip_after_shots = 1
+flip_jitter = 0
+shots = 5
+
+[weapons.ads]
+zoom = 2.4
+fire_rate_multiplier = 0.85
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_sniper_light"
+name = "Light Bolt Sniper"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 52.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 70.0
+headshot_multiplier = 2.4
+leg_multiplier = 0.85
+magazine = 10
+reserve = 30
+reload_s = 3.0
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.55
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 6.5
+air_spread_multiplier = 8.0
+game_ref = "cs2"
+archetype = "cs2_light_bolt_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.65
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 10
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 8.0
+
+[weapons.sway]
+seed = 452
+climb_pitch = 2.0
+climb_shots = 1
+sustain_pitch = 1.0
+sway_yaw = 0.26
+sway_frequency = 0.3
+flip_after_shots = 1
+flip_jitter = 0
+shots = 10
+
+[weapons.ads]
+zoom = 2.3
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_sniper_auto"
+name = "Semi-Auto Sniper"
+class = "sniper"
+fire_mode = "single"
+rpm = 240.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 80.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 10
+reserve = 30
+reload_s = 4.0
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.5
+bloom_max_deg = 2.6
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 8.0
+game_ref = "cs2"
+archetype = "cs2_semi_auto_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 10
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.34
+reset_speed = 7.5
+
+[weapons.sway]
+seed = 453
+climb_pitch = 1.3
+climb_shots = 2
+sustain_pitch = 0.6
+sway_yaw = 0.34
+sway_frequency = 0.35
+flip_after_shots = 3
+flip_jitter = 1
+shots = 10
+
+[weapons.ads]
+zoom = 2.3
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+[weapons.falloff]
+start_m = 30.0
+end_m = 50.0
+min_multiplier = 0.9
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_shotgun_pump"
+name = "Classic Pump Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 68.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 8
+reserve = 32
+reload_s = 3.0
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.35
+bloom_max_deg = 1.2
+bloom_recovery_per_s = 2.0
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_pump_shotgun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 8
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.32
+reset_speed = 8.0
+
+[weapons.sway]
+seed = 461
+climb_pitch = 1.6
+climb_shots = 2
+sustain_pitch = 1.0
+sway_yaw = 0.45
+sway_frequency = 0.4
+flip_after_shots = 2
+flip_jitter = 0
+shots = 8
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.8
+
+[weapons.falloff]
+start_m = 5.0
+end_m = 16.0
+min_multiplier = 0.25
+
+[weapons.pellets]
+count = 8
+cone_deg = 2.4
+center_bias = 0.2
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_shotgun_semi"
+name = "Semi-Auto Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 240.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 20.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 7
+reserve = 28
+reload_s = 3.2
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.3
+bloom_max_deg = 1.4
+bloom_recovery_per_s = 2.4
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_semi_auto_shotgun"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+spray = [
+    [0.35, 1.2],
+    [-0.43, 1.12],
+    [0.51, 1.04],
+    [-0.59, 0.96],
+    [0.67, 0.88],
+    [-0.75, 0.8],
+    [0.83, 0.72],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 7
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.26
+reset_speed = 10.0
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.8
+
+[weapons.falloff]
+start_m = 5.0
+end_m = 15.0
+min_multiplier = 0.3
+
+[weapons.pellets]
+count = 6
+cone_deg = 3.2
+center_bias = 0.15
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_shotgun_compact"
+name = "Compact Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 85.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 7
+reserve = 28
+reload_s = 2.9
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.4
+bloom_max_deg = 1.4
+bloom_recovery_per_s = 2.2
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_compact_shotgun"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+spray = [
+    [0.35, 1.5],
+    [-0.4, 1.32],
+    [0.45, 1.16],
+    [-0.51, 1.02],
+    [0.56, 0.9],
+    [-0.61, 0.79],
+    [0.66, 0.7],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 7
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 8.5
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.85
+
+[weapons.falloff]
+start_m = 3.0
+end_m = 10.0
+min_multiplier = 0.2
+
+[weapons.pellets]
+count = 8
+cone_deg = 3.6
+center_bias = 0.25
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+[weapons.alt_fire]
+kind = "blast"
+pellets = 8
+cone_deg = 1.9
+damage_multiplier = 1.15
+center_bias = 0.9
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "cs_shotgun_sawed"
+name = "Sawed-Off Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 80.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 32.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 2
+reserve = 14
+reload_s = 2.6
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.45
+bloom_max_deg = 1.6
+bloom_recovery_per_s = 2.4
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 5.0
+game_ref = "cs2"
+archetype = "cs2_sawed_off_shotgun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 2
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 8.0
+
+[weapons.sway]
+seed = 462
+climb_pitch = 1.8
+climb_shots = 2
+sustain_pitch = 1.1
+sway_yaw = 0.55
+sway_frequency = 0.5
+flip_after_shots = 2
+flip_jitter = 0
+shots = 2
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.85
+
+[weapons.falloff]
+start_m = 2.0
+end_m = 8.0
+min_multiplier = 0.15
+
+[weapons.pellets]
+count = 8
+cone_deg = 4.6
+center_bias = 0.2
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_rifle_heavy"
+name = "Heavy Auto Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 600.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 40.0
+headshot_multiplier = 4.0
+leg_multiplier = 0.85
+magazine = 25
+reserve = 75
+reload_s = 2.5
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.1
+bloom_max_deg = 1.4
+bloom_recovery_per_s = 3.5
+moving_spread_multiplier = 7.5
+air_spread_multiplier = 6.0
+game_ref = "valorant"
+archetype = "vl_heavy_auto_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.06, 1.25],
+    [-0.04, 1.35],
+    [0.1, 1.45],
+    [0.0, 1.55],
+    [0.14, 1.65],
+    [-0.25, 1.65],
+    [-0.11, 1.56],
+    [0.03, 1.47],
+    [0.17, 1.38],
+    [0.32, 1.28],
+    [0.46, 1.19],
+    [0.6, 1.1],
+    [0.6, 1.1],
+    [0.41, 1.03],
+    [0.22, 0.96],
+    [0.03, 0.89],
+    [-0.17, 0.82],
+    [-0.36, 0.75],
+    [-0.55, 0.68],
+    [-0.52, 0.68],
+    [-0.5, 0.65],
+    [-0.24, 0.62],
+    [-0.01, 0.58],
+    [0.0, 0.55],
+    [0.13, 0.52],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 25
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 9.0
+
+[weapons.ads]
+zoom = 1.25
+fire_rate_multiplier = 0.92
+recoil_multiplier = 0.9
+spread_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_rifle_suppressed"
+name = "Suppressed Auto Rifle"
+class = "rifle"
+fire_mode = "auto"
+rpm = 660.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 40.0
+headshot_multiplier = 3.5
+leg_multiplier = 0.85
+magazine = 30
+reserve = 90
+reload_s = 2.5
+first_shot_spread_deg = 0.04
+bloom_per_shot_deg = 0.08
+bloom_max_deg = 1.2
+bloom_recovery_per_s = 3.8
+moving_spread_multiplier = 7.0
+air_spread_multiplier = 6.0
+game_ref = "valorant"
+archetype = "vl_suppressed_auto_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.0, 0.95],
+    [0.03, 1.01],
+    [-0.03, 1.07],
+    [0.0, 1.13],
+    [0.03, 1.19],
+    [-0.04, 1.25],
+    [0.09, 1.25],
+    [0.14, 1.2],
+    [0.19, 1.15],
+    [0.24, 1.1],
+    [0.28, 1.05],
+    [0.33, 1.0],
+    [0.38, 0.95],
+    [0.43, 0.9],
+    [0.43, 0.9],
+    [0.32, 0.86],
+    [0.2, 0.82],
+    [0.08, 0.78],
+    [-0.03, 0.74],
+    [-0.15, 0.7],
+    [-0.26, 0.66],
+    [-0.38, 0.62],
+    [-0.49, 0.58],
+    [-0.54, 0.58],
+    [-0.33, 0.56],
+    [-0.21, 0.53],
+    [-0.2, 0.51],
+    [-0.09, 0.49],
+    [0.13, 0.46],
+    [0.24, 0.44],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.28
+reset_speed = 9.5
+
+[weapons.ads]
+zoom = 1.25
+fire_rate_multiplier = 0.94
+recoil_multiplier = 0.88
+spread_multiplier = 0.55
+
+[weapons.falloff]
+start_m = 15.0
+end_m = 30.0
+min_multiplier = 0.85
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_rifle_burst"
+name = "Burst Rifle"
+class = "rifle"
+fire_mode = "burst"
+rpm = 400.0
+burst_count = 3
+burst_delay_s = 0.035
+damage = 35.0
+headshot_multiplier = 3.3
+leg_multiplier = 0.85
+magazine = 24
+reserve = 72
+reload_s = 2.4
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.14
+bloom_max_deg = 1.6
+bloom_recovery_per_s = 4.5
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 6.0
+game_ref = "valorant"
+archetype = "vl_burst_rifle"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 12
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 9.0
+
+[weapons.sway]
+seed = 501
+climb_pitch = 0.85
+climb_shots = 3
+sustain_pitch = 0.5
+sway_yaw = 0.38
+sway_frequency = 0.36
+flip_after_shots = 3
+flip_jitter = 1
+shots = 12
+
+[weapons.ads]
+zoom = 1.25
+fire_rate_multiplier = 0.94
+recoil_multiplier = 0.88
+spread_multiplier = 0.55
+
+[weapons.falloff]
+start_m = 30.0
+end_m = 50.0
+min_multiplier = 0.85
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_rifle_single"
+name = "Single-Shot Rifle"
+class = "rifle"
+fire_mode = "single"
+rpm = 390.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 65.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 12
+reserve = 48
+reload_s = 2.2
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.35
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 6.0
+moving_spread_multiplier = 8.0
+air_spread_multiplier = 7.0
+game_ref = "valorant"
+archetype = "vl_single_shot_rifle"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.65
+spray = [
+    [0.12, 1.5],
+    [-0.14, 1.29],
+    [0.16, 1.11],
+    [-0.17, 0.95],
+    [0.19, 0.82],
+    [-0.21, 0.71],
+    [0.23, 0.61],
+    [-0.25, 0.52],
+    [0.26, 0.45],
+    [-0.28, 0.39],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 10
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.34
+reset_speed = 8.0
+
+[weapons.ads]
+zoom = 1.5
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.4
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_smg_suppressed"
+name = "Suppressed SMG"
+class = "smg"
+fire_mode = "auto"
+rpm = 800.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 30
+reserve = 90
+reload_s = 2.25
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.11
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 3.0
+air_spread_multiplier = 3.5
+game_ref = "valorant"
+archetype = "vl_suppressed_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 30
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.17
+reset_speed = 13.5
+
+[weapons.sway]
+seed = 511
+climb_pitch = 0.5
+climb_shots = 4
+sustain_pitch = 0.32
+sway_yaw = 0.52
+sway_frequency = 0.56
+flip_after_shots = 6
+flip_jitter = 2
+shots = 30
+
+[weapons.ads]
+zoom = 1.25
+fire_rate_multiplier = 0.94
+recoil_multiplier = 0.88
+spread_multiplier = 0.55
+
+[weapons.falloff]
+start_m = 15.0
+end_m = 30.0
+min_multiplier = 0.85
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_smg_burst"
+name = "Burst SMG"
+class = "smg"
+fire_mode = "burst"
+rpm = 600.0
+burst_count = 4
+burst_delay_s = 0.03
+damage = 27.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.85
+magazine = 20
+reserve = 60
+reload_s = 2.25
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.13
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 5.0
+moving_spread_multiplier = 3.2
+air_spread_multiplier = 3.5
+game_ref = "valorant"
+archetype = "vl_burst_smg"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 16
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 12.0
+
+[weapons.sway]
+seed = 512
+climb_pitch = 0.66
+climb_shots = 3
+sustain_pitch = 0.42
+sway_yaw = 0.5
+sway_frequency = 0.5
+flip_after_shots = 4
+flip_jitter = 1
+shots = 16
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.94
+recoil_multiplier = 0.9
+spread_multiplier = 0.65
+
+[weapons.falloff]
+start_m = 12.0
+end_m = 25.0
+min_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_pistol_classic"
+name = "Standard Sidearm"
+class = "pistol"
+fire_mode = "single"
+rpm = 400.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 12
+reserve = 36
+reload_s = 1.75
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.42
+bloom_max_deg = 2.6
+bloom_recovery_per_s = 8.0
+moving_spread_multiplier = 4.5
+air_spread_multiplier = 5.0
+game_ref = "valorant"
+archetype = "vl_standard_sidearm"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 12
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 11.5
+
+[weapons.sway]
+seed = 521
+climb_pitch = 0.9
+climb_shots = 3
+sustain_pitch = 0.48
+sway_yaw = 0.3
+sway_frequency = 0.4
+flip_after_shots = 4
+flip_jitter = 1
+shots = 12
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 15.0
+end_m = 30.0
+min_multiplier = 0.75
+
+[weapons.alt_fire]
+kind = "burst"
+rounds = 3
+pellets = 1
+cone_deg = 0.35
+damage_multiplier = 1.0
+interval_s = 0.06
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_pistol_ghost"
+name = "Suppressed Light Sidearm"
+class = "pistol"
+fire_mode = "single"
+rpm = 500.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 3.5
+leg_multiplier = 0.85
+magazine = 15
+reserve = 45
+reload_s = 1.5
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.32
+bloom_max_deg = 2.2
+bloom_recovery_per_s = 8.0
+moving_spread_multiplier = 4.5
+air_spread_multiplier = 5.0
+game_ref = "valorant"
+archetype = "vl_suppressed_light_sidearm"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 15
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.2
+reset_speed = 12.0
+
+[weapons.sway]
+seed = 522
+climb_pitch = 0.95
+climb_shots = 3
+sustain_pitch = 0.5
+sway_yaw = 0.24
+sway_frequency = 0.33
+flip_after_shots = 4
+flip_jitter = 1
+shots = 15
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.7
+
+[weapons.falloff]
+start_m = 20.0
+end_m = 35.0
+min_multiplier = 0.75
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_pistol_sheriff"
+name = "Heavy Revolver"
+class = "pistol"
+fire_mode = "single"
+rpm = 240.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 55.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 6
+reserve = 24
+reload_s = 2.25
+first_shot_spread_deg = 0.05
+bloom_per_shot_deg = 0.85
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 7.0
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 8.0
+game_ref = "valorant"
+archetype = "vl_heavy_revolver"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.7
+spray = [
+    [0.28, 3.0],
+    [-0.32, 2.52],
+    [0.36, 2.12],
+    [-0.41, 1.78],
+    [0.45, 1.49],
+    [-0.49, 1.25],
+    [0.53, 1.05],
+    [-0.57, 0.89],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 8
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.32
+reset_speed = 8.0
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_pistol_frenzy"
+name = "Auto Pistol"
+class = "pistol"
+fire_mode = "auto"
+rpm = 700.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 26.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.85
+magazine = 13
+reserve = 39
+reload_s = 1.5
+first_shot_spread_deg = 0.12
+bloom_per_shot_deg = 0.3
+bloom_max_deg = 2.6
+bloom_recovery_per_s = 7.0
+moving_spread_multiplier = 4.5
+air_spread_multiplier = 5.0
+game_ref = "valorant"
+archetype = "vl_auto_pistol"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 13
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.18
+reset_speed = 12.0
+
+[weapons.sway]
+seed = 523
+climb_pitch = 0.7
+climb_shots = 3
+sustain_pitch = 0.4
+sway_yaw = 0.45
+sway_frequency = 0.55
+flip_after_shots = 4
+flip_jitter = 2
+shots = 13
+
+[weapons.ads]
+zoom = 1.05
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.75
+
+[weapons.falloff]
+start_m = 12.0
+end_m = 25.0
+min_multiplier = 0.6
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_pistol_shorty"
+name = "Pocket Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 90.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 15.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.85
+magazine = 2
+reserve = 8
+reload_s = 2.4
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.5
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 3.0
+moving_spread_multiplier = 4.0
+air_spread_multiplier = 4.0
+game_ref = "valorant"
+archetype = "vl_pocket_shotgun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 4
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 9.0
+
+[weapons.sway]
+seed = 531
+climb_pitch = 1.4
+climb_shots = 2
+sustain_pitch = 0.9
+sway_yaw = 0.5
+sway_frequency = 0.5
+flip_after_shots = 2
+flip_jitter = 0
+shots = 4
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.8
+
+[weapons.falloff]
+start_m = 2.0
+end_m = 9.0
+min_multiplier = 0.15
+
+[weapons.pellets]
+count = 8
+cone_deg = 3.4
+center_bias = 0.25
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_lmg_ramp"
+name = "Ramping Machine Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 600.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 30.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 50
+reserve = 100
+reload_s = 3.25
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.12
+bloom_max_deg = 1.8
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 6.0
+air_spread_multiplier = 6.0
+game_ref = "valorant"
+archetype = "vl_ramping_machine_gun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 50
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.24
+reset_speed = 9.5
+
+[weapons.sway]
+seed = 541
+climb_pitch = 0.52
+climb_shots = 6
+sustain_pitch = 0.34
+sway_yaw = 0.5
+sway_frequency = 0.42
+flip_after_shots = 9
+flip_jitter = 2
+shots = 50
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.92
+recoil_multiplier = 0.88
+spread_multiplier = 0.65
+
+[weapons.falloff]
+start_m = 30.0
+end_m = 50.0
+min_multiplier = 0.8
+
+[weapons.rpm_ramp]
+start_rpm = 600.0
+end_rpm = 760.0
+ramp_shots = 10
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_lmg_heavy_ramp"
+name = "Heavy Ramping Machine Gun"
+class = "lmg"
+fire_mode = "auto"
+rpm = 720.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 38.0
+headshot_multiplier = 3.0
+leg_multiplier = 0.85
+magazine = 100
+reserve = 200
+reload_s = 4.0
+first_shot_spread_deg = 0.1
+bloom_per_shot_deg = 0.12
+bloom_max_deg = 2.0
+bloom_recovery_per_s = 4.5
+moving_spread_multiplier = 6.5
+air_spread_multiplier = 6.0
+game_ref = "valorant"
+archetype = "vl_heavy_ramping_machine_gun"
+recoil_model = "fixed_pattern"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.75
+spray = [
+    [0.0, 0.63],
+    [-0.05, 0.68],
+    [0.1, 0.72],
+    [-0.15, 0.77],
+    [-0.2, 0.81],
+    [-0.25, 0.85],
+    [0.3, 0.9],
+    [-0.35, 0.95],
+    [0.33, 0.51],
+    [0.29, 0.39],
+    [0.18, 0.41],
+    [0.09, 0.39],
+    [0.11, 0.51],
+    [0.14, 0.46],
+    [0.26, 0.46],
+    [0.37, 0.41],
+    [0.29, 0.4],
+    [0.18, 0.46],
+    [0.1, 0.46],
+    [0.1, 0.4],
+    [0.15, 0.41],
+    [0.32, 0.48],
+    [-0.36, 0.47],
+    [-0.26, 0.45],
+    [-0.12, 0.45],
+    [-0.11, 0.43],
+    [-0.06, 0.41],
+    [-0.22, 0.39],
+    [-0.34, 0.45],
+    [-0.35, 0.44],
+    [-0.29, 0.39],
+    [-0.19, 0.4],
+    [-0.09, 0.51],
+    [-0.15, 0.51],
+    [-0.17, 0.46],
+    [-0.34, 0.49],
+    [0.36, 0.43],
+    [0.24, 0.49],
+    [0.14, 0.4],
+    [0.03, 0.48],
+    [0.07, 0.48],
+    [0.23, 0.46],
+    [0.35, 0.44],
+    [0.34, 0.5],
+    [0.27, 0.51],
+    [0.16, 0.46],
+    [0.05, 0.41],
+    [0.09, 0.48],
+    [0.21, 0.51],
+    [0.31, 0.4],
+]
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 50
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.28
+reset_speed = 9.0
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.92
+recoil_multiplier = 0.88
+spread_multiplier = 0.65
+
+[weapons.falloff]
+start_m = 30.0
+end_m = 50.0
+min_multiplier = 0.8
+
+[weapons.rpm_ramp]
+start_rpm = 720.0
+end_rpm = 900.0
+ramp_shots = 12
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_sniper_heavy"
+name = "Scoped Heavy Sniper"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 40.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 115.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.85
+magazine = 5
+reserve = 10
+reload_s = 3.7
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.9
+bloom_max_deg = 3.0
+bloom_recovery_per_s = 3.0
+moving_spread_multiplier = 10.0
+air_spread_multiplier = 9.0
+game_ref = "valorant"
+archetype = "vl_scoped_heavy_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 5
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.4
+reset_speed = 6.0
+
+[weapons.sway]
+seed = 551
+climb_pitch = 2.6
+climb_shots = 1
+sustain_pitch = 1.2
+sway_yaw = 0.3
+sway_frequency = 0.25
+flip_after_shots = 1
+flip_jitter = 0
+shots = 5
+
+[weapons.ads]
+zoom = 2.5
+fire_rate_multiplier = 0.85
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_sniper_light"
+name = "Scoped Light Sniper"
+class = "sniper"
+fire_mode = "bolt"
+rpm = 90.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 75.0
+headshot_multiplier = 2.5
+leg_multiplier = 0.85
+magazine = 5
+reserve = 15
+reload_s = 2.5
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.6
+bloom_max_deg = 2.4
+bloom_recovery_per_s = 4.0
+moving_spread_multiplier = 9.0
+air_spread_multiplier = 8.0
+game_ref = "valorant"
+archetype = "vl_scoped_light_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.65
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 5
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.32
+reset_speed = 8.0
+
+[weapons.sway]
+seed = 552
+climb_pitch = 2.0
+climb_shots = 1
+sustain_pitch = 1.0
+sway_yaw = 0.26
+sway_frequency = 0.3
+flip_after_shots = 1
+flip_jitter = 0
+shots = 5
+
+[weapons.ads]
+zoom = 2.5
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_sniper_double"
+name = "Double-Barrel Sniper"
+class = "sniper"
+fire_mode = "single"
+rpm = 150.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 95.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.85
+magazine = 2
+reserve = 8
+reload_s = 2.7
+first_shot_spread_deg = 0.03
+bloom_per_shot_deg = 0.85
+bloom_max_deg = 2.8
+bloom_recovery_per_s = 3.5
+moving_spread_multiplier = 9.5
+air_spread_multiplier = 9.0
+game_ref = "valorant"
+archetype = "vl_double_barrel_sniper"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.6
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 2
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.36
+reset_speed = 7.0
+
+[weapons.sway]
+seed = 553
+climb_pitch = 2.2
+climb_shots = 1
+sustain_pitch = 1.1
+sway_yaw = 0.28
+sway_frequency = 0.28
+flip_after_shots = 1
+flip_jitter = 0
+shots = 2
+
+[weapons.ads]
+zoom = 2.5
+fire_rate_multiplier = 0.9
+recoil_multiplier = 0.85
+spread_multiplier = 0.3
+
+[weapons.alt_fire]
+kind = "blast"
+pellets = 2
+cone_deg = 0.25
+damage_multiplier = 1.0
+center_bias = 0.5
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_shotgun_auto"
+name = "Auto Shotgun"
+class = "shotgun"
+fire_mode = "auto"
+rpm = 180.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 15.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 7
+reserve = 28
+reload_s = 2.2
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.4
+bloom_max_deg = 1.6
+bloom_recovery_per_s = 2.4
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 5.0
+game_ref = "valorant"
+archetype = "vl_auto_shotgun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 16
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.26
+reset_speed = 9.0
+
+[weapons.sway]
+seed = 561
+climb_pitch = 1.1
+climb_shots = 3
+sustain_pitch = 0.6
+sway_yaw = 0.5
+sway_frequency = 0.55
+flip_after_shots = 3
+flip_jitter = 1
+shots = 16
+
+[weapons.ads]
+zoom = 1.15
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.8
+
+[weapons.falloff]
+start_m = 4.0
+end_m = 14.0
+min_multiplier = 0.25
+
+[weapons.pellets]
+count = 7
+cone_deg = 3.6
+center_bias = 0.25
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+[weapons.alt_fire]
+kind = "burst"
+rounds = 3
+pellets = 7
+cone_deg = 3.0
+damage_multiplier = 1.15
+interval_s = 0.05
+
+# ---------------------------------------------------------------------------------------------
+
+[[weapons]]
+id = "vl_shotgun_pump"
+name = "Pump Shotgun"
+class = "shotgun"
+fire_mode = "single"
+rpm = 110.0
+burst_count = 1
+burst_delay_s = 0.0
+damage = 18.0
+headshot_multiplier = 2.0
+leg_multiplier = 0.8
+magazine = 6
+reserve = 24
+reload_s = 2.5
+first_shot_spread_deg = 0.08
+bloom_per_shot_deg = 0.4
+bloom_max_deg = 1.5
+bloom_recovery_per_s = 2.2
+moving_spread_multiplier = 5.0
+air_spread_multiplier = 5.0
+game_ref = "valorant"
+archetype = "vl_pump_shotgun"
+recoil_model = "seeded_sway"
+recoil_scale = 1.0
+crouching_spread_multiplier = 0.8
+
+[weapons.recoil]
+per_shot_pitch_deg = 0.0
+per_shot_yaw_deg = 0.0
+max_shots = 6
+pattern_seed = 0
+yaw_frequency = 0.0
+reset_delay_s = 0.3
+reset_speed = 8.5
+
+[weapons.sway]
+seed = 562
+climb_pitch = 1.4
+climb_shots = 2
+sustain_pitch = 0.85
+sway_yaw = 0.45
+sway_frequency = 0.42
+flip_after_shots = 2
+flip_jitter = 0
+shots = 6
+
+[weapons.ads]
+zoom = 1.1
+fire_rate_multiplier = 0.95
+recoil_multiplier = 0.9
+spread_multiplier = 0.85
+
+[weapons.falloff]
+start_m = 4.0
+end_m = 12.0
+min_multiplier = 0.3
+
+[weapons.pellets]
+count = 6
+cone_deg = 2.8
+center_bias = 0.3
+headshot_multiplier = 2.0
+damage_multiplier = 1.0
+
+[weapons.alt_fire]
+kind = "blast"
+pellets = 8
+cone_deg = 2.2
+damage_multiplier = 0.75
+center_bias = 0.8
+
+# ---------------------------------------------------------------------------------------------

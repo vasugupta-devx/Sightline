@@ -1,0 +1,77 @@
+schema_version = 1
+id = "07_pre_aim_pathing"
+number = 7
+title = "Pre-Aim Pathing"
+archetype = "pre_aim_pathing"
+summary = "Walk a path of eight angles and score how close your crosshair already is before each target appears."
+tags = ["pre-aim", "crosshair-placement", "angle-clearing", "pathing"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "dmr_precision"
+mod_required = ""
+axis = "angle_clearing"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-12.0, 0.0, -13.0]
+bounds_max = [12.0, 3.2, 8.0]
+
+[params]
+target_count = 1
+line_half_width_m = 10.0
+grid_center = [0.0, 1.55, -11.0]
+target_radius_m = 0.32
+head_radius_m = 0.13
+head_offset_m = 0.32
+preaim_steps = 8
+preaim_step_ms = 900
+reaction_window_ms = 900
+
+[scoring]
+points_per_hit = 12.0
+points_per_kill = 100.0
+combo_bonus_per_stack = 0.05
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tight targets and a strict window; pre-aim just above the corner."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.2
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Larger targets and a more forgiving window for building the habit."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Mixed heights with a slightly larger hit sphere."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Deliberate path clearing; score rewards placement before the peek."

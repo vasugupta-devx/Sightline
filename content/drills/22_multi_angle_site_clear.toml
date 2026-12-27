@@ -1,0 +1,71 @@
+schema_version = 1
+id = "22_multi_angle_site_clear"
+number = 22
+title = "Multi-Angle Site Clear (Pre-Fire Chain)"
+archetype = "multi_angle_site_clear"
+summary = "Tactical site take: chain through ten angles in one route, keeping the crosshair on the head line and pre-firing each corner before the swing."
+tags = ["site-clear", "pre-fire", "angle-clearing", "chain"]
+flagship = false
+games = ["valorant"]
+difficulty = "pro"
+duration_s = 60.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "angle_clearing"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-12.0, 0.0, -13.0]
+bounds_max = [12.0, 3.2, 8.0]
+
+[params]
+target_count = 1
+line_half_width_m = 10.0
+grid_center = [0.0, 1.55, -11.0]
+target_radius_m = 0.34
+head_radius_m = 0.13
+head_offset_m = 0.32
+preaim_steps = 10
+preaim_step_ms = 700
+reaction_window_ms = 800
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Fast pace: tight heads and short corners; the swap between angles is the real test."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.25
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.2
+score_multiplier = 0.9
+notes = "A wider head line and more time on each angle for players new to site takes."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.1
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Mixed pacing with a slightly larger target; the chain length is unchanged."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 1.0
+target_speed_scale = 0.95
+exposure_scale = 0.9
+reaction_window_scale = 0.95
+score_multiplier = 1.0
+notes = "The same ten-angle chain with softer exposure scaling for mixed-mode practice."

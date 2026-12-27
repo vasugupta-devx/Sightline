@@ -1,0 +1,73 @@
+schema_version = 1
+id = "23_pistol_round_eco_spam"
+number = 23
+title = "Pistol Round Eco Spam (Tap Tempo)"
+archetype = "pistol_round_eco_spam"
+summary = "Service-pistol tap timing on a compact grid: click each head the instant it appears, then reset your finger for the next shot."
+tags = ["pistol", "eco", "tap-tempo", "tap-cadence", "headshot"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "pro"
+duration_s = 60.0
+weapon = "pistol_service"
+mod_required = ""
+axis = "tap_cadence"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-10.0, 0.0, -12.0]
+bounds_max = [10.0, 3.0, 6.0]
+
+[params]
+target_count = 3
+grid_cols = 3
+grid_rows = 2
+grid_spacing_m = 2.2
+grid_center = [0.0, 1.55, -10.0]
+line_half_width_m = 8.0
+target_radius_m = 0.36
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.2
+reaction_window_ms = 700
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Pistol-round heads on a short clock; one missed tap costs a full respawn cycle."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.2
+score_multiplier = 0.9
+notes = "Slightly larger heads and a longer window for a relaxed tap tempo."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.1
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Same tap rhythm with a touch more hp so body shots do not feel free."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 1.0
+target_speed_scale = 0.95
+exposure_scale = 0.9
+reaction_window_scale = 0.95
+score_multiplier = 1.0
+notes = "Same tap rhythm with a slightly shorter exposure window for extraction pacing."

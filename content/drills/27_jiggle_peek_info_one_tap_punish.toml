@@ -1,0 +1,74 @@
+schema_version = 1
+id = "27_jiggle_peek_info_one_tap_punish"
+number = 27
+title = "Jiggle-Peek Info & One-Tap Punish"
+archetype = "jiggle_peek_info_one_tap_punish"
+summary = "Short jiggle exposures flash two opponents at once. Tap the head on the first frame it clears the corner, then reset for the second."
+tags = ["jiggle", "info", "one-tap", "reaction", "headshot"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "pro"
+duration_s = 60.0
+weapon = "dmr_precision"
+mod_required = ""
+axis = "reaction"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-11.0, 0.0, -13.0]
+bounds_max = [11.0, 3.2, 8.0]
+
+[params]
+target_count = 2
+line_half_width_m = 9.0
+grid_center = [0.0, 1.6, -11.0]
+target_radius_m = 0.32
+head_radius_m = 0.13
+head_offset_m = 0.32
+bot_peek_ms = 480
+bot_hidden_ms = 420
+initial_delay_ms = 220
+peek_style = "jiggle"
+deadzone_speed_mps = 0.35
+reaction_window_ms = 600
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Half-second jiggle windows; the one-tap has to leave on the first clear frame."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.1
+exposure_scale = 1.1
+reaction_window_scale = 1.2
+score_multiplier = 0.9
+notes = "Wider heads and a longer flash for players building jiggle timing."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.1
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Same exposure with a touch more hp so the headshot matters."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 1.0
+target_speed_scale = 0.95
+exposure_scale = 0.9
+reaction_window_scale = 0.95
+score_multiplier = 1.0
+notes = "Same short jiggle windows with slightly softer exposure scaling."

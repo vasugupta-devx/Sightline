@@ -1,0 +1,93 @@
+schema_version = 1
+id = "20_cold_start_diagnostic_gauntlet"
+number = 20
+title = "Cold-Start Diagnostic Gauntlet"
+archetype = "cold_start_diagnostic_gauntlet"
+summary = "A three-minute, six-round benchmark that samples every core axis and recommends the three drills you need most."
+tags = ["diagnostic", "gauntlet", "benchmark", "cold-start", "all-axes"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 180.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "accuracy"
+
+[arena]
+# The sixth mini-round (LongTap) places a target 32-46 m downrange, so the gauntlet runs in the
+# 80 m lane rather than the compact bombsite. Bounds match the lane interior (x +-8, z -72..+8).
+map = "long_lane_arena"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-7.5, 0.0, -48.0]
+bounds_max = [7.5, 4.0, 7.0]
+
+[params]
+target_count = 3
+grid_cols = 5
+grid_rows = 3
+grid_spacing_m = 2.2
+grid_center = [0.0, 1.6, -11.0]
+line_half_width_m = 8.0
+spawn_min = [-5.0, 1.0, -12.0]
+spawn_max = [5.0, 2.2, -7.0]
+min_spacing_m = 1.2
+target_radius_m = 0.40
+head_radius_m = 0.13
+head_offset_m = 0.32
+bot_peek_ms = 900
+bot_hidden_ms = 500
+initial_delay_ms = 200
+respawn_delay_s = 0.15
+reaction_window_ms = 800
+sequence_len = 6
+zone_count = 3
+
+[scoring]
+points_per_hit = 10.0
+points_per_kill = 100.0
+combo_bonus_per_stack = 0.05
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+duration_s = 180.0
+target_radius_scale = 0.85
+target_speed_scale = 0.9
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Standard three-minute benchmark with tight targets and short exposures."
+
+[presets.hero_arena]
+label = "Hero Arena"
+duration_s = 180.0
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.1
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Larger targets and a longer window; the tracking round moves faster."
+
+[presets.battle_royale]
+label = "Battle Royale"
+duration_s = 180.0
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.05
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Baseline pacing with a slightly larger hit sphere."
+
+[presets.extraction]
+label = "Extraction"
+duration_s = 180.0
+target_radius_scale = 0.95
+target_speed_scale = 0.95
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Deliberate pacing and a higher score multiplier so clean rounds stand out."

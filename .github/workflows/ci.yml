@@ -1,0 +1,317 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+  GODOT_VERSION: "4.8-stable"
+  GODOT_TEMPLATES_DIR: "4.8.stable"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Rust unit tests, clippy lints and content TOML validation.
+  # ---------------------------------------------------------------------------
+  rust-tests:
+    name: Rust tests + content validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Run workspace tests
+        run: cargo test --workspace
+
+      - name: Clippy core crates (warnings are errors)
+        run: cargo clippy -p input_cal -p sim_core -p telemetry --all-targets -- -D warnings
+
+      - name: Clippy gdext_bridge
+        run: cargo clippy -p gdext_bridge --all-targets
+
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate content TOML
+        run: python3 tools/validate_content.py content
+
+  # ---------------------------------------------------------------------------
+  # 2. GDScript syntax gate (gdtoolkit parser, same version as local runs).
+  # ---------------------------------------------------------------------------
+  gdparse:
+    name: GDScript parse (gdparse)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdtoolkit
+        run: pip install gdtoolkit==4.8.0
+
+      - name: Parse every .gd file
+        run: |
+          set -euo pipefail
+          count=0
+          fail=0
+          while IFS= read -r f; do
+            count=$((count + 1))
+            if ! python -m gdtoolkit.parser "$f" > /dev/null; then
+              echo "gdparse FAIL: $f"
+              fail=1
+            fi
+          done < <(find godot -name '*.gd' -not -path 'godot/.godot/*' | sort)
+          echo "gdparse: $count files, failures=$fail"
+          exit $fail
+
+  # ---------------------------------------------------------------------------
+  # 3. Release build of the gdext_bridge library for each desktop platform.
+  # ---------------------------------------------------------------------------
+  build-gdext:
+    name: Build gdext_bridge (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            artifact: gdext_bridge-windows-x64
+            library: target/release/gdext_bridge.dll
+          - os: ubuntu-latest
+            platform: linux-x64
+            artifact: gdext_bridge-linux-x64
+            library: target/release/libgdext_bridge.so
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release library
+        run: cargo build --release -p gdext_bridge
+
+      - name: Verify library exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "${{ matrix.library }}"
+          ls -l "${{ matrix.library }}"
+
+      - name: Upload bridge library
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.library }}
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # 4. Static bridge guard + headless Godot 4.8 import and boot (with the bridge).
+  # ---------------------------------------------------------------------------
+  godot-headless:
+    name: Godot 4.8 headless import + boot
+    runs-on: ubuntu-latest
+    needs: [build-gdext]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check bridge usage and res:// references
+        run: python3 tests/check_bridge_usage.py
+
+      - name: Download Linux bridge library
+        uses: actions/download-artifact@v4
+        with:
+          name: gdext_bridge-linux-x64
+          path: godot/bin
+
+      - name: Download Godot 4.8-stable (Linux x86_64)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}/Godot_v${{ env.GODOT_VERSION }}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${{ env.GODOT_VERSION }}_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Import project (headless editor pass)
+        run: '"$RUNNER_TEMP/godot" --headless --path godot --import'
+
+      - name: Boot project headless and require the gdext bridge to initialise
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/godot" --headless --path godot --quit 2>&1 | tee "$RUNNER_TEMP/boot.log"
+          grep -q "Initialize godot-rust" "$RUNNER_TEMP/boot.log"
+          grep -q "shader warm-up finished" "$RUNNER_TEMP/boot.log"
+          if grep -Eq "SCRIPT ERROR|^ERROR:" "$RUNNER_TEMP/boot.log"; then
+            echo "engine errors during headless boot"
+            exit 1
+          fi
+
+  # ---------------------------------------------------------------------------
+  # 5. Repo / assembled-base size budget: base (no maps) <= 350 MB, full <= 500 MB.
+  # ---------------------------------------------------------------------------
+  size-gate:
+    name: Size gate (repo + assembled base)
+    runs-on: ubuntu-latest
+    needs: [build-gdext]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Windows bridge library
+        uses: actions/download-artifact@v4
+        with:
+          name: gdext_bridge-windows-x64
+          path: artifacts/windows
+
+      - name: Download Linux bridge library
+        uses: actions/download-artifact@v4
+        with:
+          name: gdext_bridge-linux-x64
+          path: artifacts/linux
+
+      - name: Assemble dist/base
+        run: |
+          set -euo pipefail
+          rm -rf dist artifacts
+          mkdir -p dist/base/godot
+          cp -R godot/. dist/base/godot/
+          # The lazy map pack and generated editor caches are not part of the base.
+          rm -rf dist/base/godot/maps dist/base/godot/.godot dist/base/godot/bin
+          cp -R content dist/base/content
+          mkdir -p dist/base/godot/bin
+          cp artifacts/windows/gdext_bridge.dll dist/base/godot/bin/gdext_bridge.dll
+          cp artifacts/linux/libgdext_bridge.so dist/base/godot/bin/libgdext_bridge.so
+          rm -rf artifacts
+
+      - name: Run size gate (assembled base)
+        run: python3 tools/size_gate.py --dist dist --base-limit-mb 350 --full-limit-mb 500
+
+  # ---------------------------------------------------------------------------
+  # 6. Real release exports (Godot templates): Windows x64 + Linux x86_64,
+  #    content/ beside the binary, then the size gate on the exported folders.
+  # ---------------------------------------------------------------------------
+  release-export:
+    name: Release export (Windows + Linux) + size gate
+    runs-on: ubuntu-latest
+    needs: [build-gdext, rust-tests]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Windows bridge library
+        uses: actions/download-artifact@v4
+        with:
+          name: gdext_bridge-windows-x64
+          path: godot/bin
+
+      - name: Download Linux bridge library
+        uses: actions/download-artifact@v4
+        with:
+          name: gdext_bridge-linux-x64
+          path: godot/bin
+
+      - name: Download Godot ${{ env.GODOT_VERSION }} editor and export templates
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v${{ env.GODOT_VERSION }}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${{ env.GODOT_VERSION }}_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${{ env.GODOT_VERSION }}_export_templates.tpz"
+          tdir="$HOME/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATES_DIR }}"
+          mkdir -p "$tdir"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/tpl"
+          cp "$RUNNER_TEMP"/tpl/templates/* "$tdir"/
+          ls -l "$tdir/windows_release_x86_64.exe" "$tdir/linux_release.x86_64"
+
+      - name: Import project (headless editor pass)
+        run: '"$RUNNER_TEMP/godot" --headless --path godot --import'
+
+      - name: Export Windows Desktop x64
+        run: |
+          set -euo pipefail
+          mkdir -p dist/windows
+          "$RUNNER_TEMP/godot" --headless --path godot --export-release "Windows Desktop" "$PWD/dist/windows/Sightline.exe"
+          cp -R content dist/windows/content
+          test -f dist/windows/Sightline.exe
+          test -f dist/windows/Sightline.pck
+          test -f dist/windows/gdext_bridge.dll
+          test -f dist/windows/content/games.toml
+
+      - name: Export Linux x86_64
+        run: |
+          set -euo pipefail
+          mkdir -p dist/linux
+          "$RUNNER_TEMP/godot" --headless --path godot --export-release "Linux" "$PWD/dist/linux/Sightline.x86_64"
+          cp -R content dist/linux/content
+          test -f dist/linux/Sightline.x86_64
+          test -f dist/linux/Sightline.pck
+          test -f dist/linux/libgdext_bridge.so
+          test -f dist/linux/content/games.toml
+
+      - name: Size gate on exported Windows build
+        run: python3 tools/size_gate.py --export dist/windows --base-limit-mb 350 --full-limit-mb 500
+
+      - name: Size gate on exported Linux build
+        run: python3 tools/size_gate.py --export dist/linux --base-limit-mb 350 --full-limit-mb 500
+
+      - name: Upload Windows release build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sightline-windows-x64
+          path: dist/windows
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Linux release build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sightline-linux-x86_64
+          path: dist/linux
+          if-no-files-found: error
+          retention-days: 14

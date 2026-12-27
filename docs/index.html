@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Sightline Playground — decode OTL1 share codes and pasted profile codes, build a crosshair, and convert sensitivity, all in your browser. No network calls, no telemetry.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta property="og:title" content="Sightline Playground — decode, build, convert">
+  <meta property="og:description" content="Plain-text crosshair code decoding, a share-code builder, and aim-sensitivity transfer for the Sightline aim trainer. Everything runs locally in your browser.">
+  <title>Sightline Playground — decode, build, convert</title>
+  <link rel="icon" type="image/png" href="assets/sightline_logo_256.png">
+  <link rel="stylesheet" href="playground.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the playground</a>
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="#top" aria-label="Sightline Playground home">
+        <img src="assets/sightline_logo_256.png" alt="" width="36" height="36">
+        <span class="brand__name">Sightline</span>
+        <span class="brand__tag">Playground</span>
+      </a>
+      <div class="theme-picker">
+        <span class="theme-picker__label" id="themeLabel">Theme</span>
+        <div class="chips" id="themeChips" role="radiogroup" aria-labelledby="themeLabel">
+          <span class="chip-indicator" aria-hidden="true"></span>
+          <button class="chip" type="button" role="radio" aria-checked="true" data-theme="midnight"><span class="chip__dot" aria-hidden="true"></span>Midnight Amber</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-theme="aurora"><span class="chip__dot" aria-hidden="true"></span>Aurora Violet</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-theme="ocean"><span class="chip__dot" aria-hidden="true"></span>Deep Ocean</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-theme="ember"><span class="chip__dot" aria-hidden="true"></span>Ember Dusk</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-theme="forest"><span class="chip__dot" aria-hidden="true"></span>Forest Glass</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-theme="daylight"><span class="chip__dot" aria-hidden="true"></span>Daylight Frost</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <span class="eyebrow">Sightline Playground</span>
+      <h1 id="heroTitle">Paste a code.<span class="grad">See the reticle.</span></h1>
+      <p class="lede">A tiny version of the built-in tools from <strong>Sightline</strong>, the clean-room aim trainer.
+        Decode share codes and profile codes, build a crosshair with live feedback, and move a sensitivity between games.
+        <strong>Everything runs locally in this tab</strong> — no accounts, no uploads, no telemetry.</p>
+      <div class="hero__foot">
+        <ul class="facts" aria-label="At a glance">
+          <li><b>6</b> app themes</li>
+          <li><b>14</b> game presets</li>
+          <li><b>0</b> network calls</li>
+          <li><b>MIT</b> licensed</li>
+        </ul>
+        <div class="hero__links">
+          <a class="btn btn--primary btn--sm" href="#decoder">Try the decoder</a>
+          <a class="btn btn--ghost btn--sm" href="https://github.com/vasugupta-devx/Sightline">View on GitHub</a>
+        </div>
+      </div>
+      <noscript>
+        <p class="noscript">The playground needs JavaScript to run. It decodes codes in your browser and never sends anything anywhere — enable scripts for this page to try it.</p>
+      </noscript>
+    </section>
+
+    <!-- ============================ 01 · Decoder ============================ -->
+    <section class="lab" id="decoder" aria-labelledby="decoderTitle">
+      <div class="lab__grid">
+        <article class="card" id="decodeCard">
+          <header class="card__head">
+            <span class="kicker">01 · Decoder</span>
+            <span class="pill pill--muted" id="decodeStatus" role="status" aria-live="polite">Ready</span>
+          </header>
+          <h2 id="decoderTitle">Read any crosshair code</h2>
+          <p class="sub">Paste a Sightline <code>OTL1-…</code> share code or a semicolon-separated profile code.
+            Share codes carry a 4-character integrity check; profile codes are mapped from the primary reticle, and
+            you'll see exactly which features this app doesn't draw. It's plain-text parsing — nothing is ever read from a game.</p>
+
+          <label class="field-label" for="codeInput">Crosshair code</label>
+          <textarea class="code-input" id="codeInput" name="code" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="OTL1-… or 0;s;1;P;…" aria-describedby="decodeCaption">0;s;1;P;c;5;h;0;m;1;0l;4;0o;2;0a;1;0f;0;1b;0;S;c;4;o;1</textarea>
+
+          <div class="row">
+            <button class="btn btn--primary" id="decodeBtn" type="button">Decode code</button>
+            <div class="presets" id="codePresets" role="group" aria-label="Example codes">
+              <span class="presets__label">Try</span>
+              <button class="preset" type="button" data-code="0;s;1;P;c;5;h;0;m;1;0l;4;0o;2;0a;1;0f;0;1b;0;S;c;4;o;1">Profile code</button>
+              <button class="preset" type="button" data-tone="ok" data-code="OTL1-Ny41fDIuMHwzLjB8MXxmZjg4MDB8MA-E0A6">OTL1 share code</button>
+              <button class="preset" type="button" data-code="0;P;c;0;h;1;o;1;0l;6;0t;2;0o;3;0a;1;0f;0;1b;0">White, fully mapped</button>
+              <button class="preset" type="button" data-tone="bad" data-code="0;P;c;9">Broken code</button>
+            </div>
+          </div>
+
+          <p class="error" id="decodeError" role="alert" hidden></p>
+
+          <dl class="readout" id="decodeResult" aria-label="Decoded crosshair settings" hidden>
+            <div><dt>Length</dt><dd id="dLength">—</dd></div>
+            <div><dt>Gap</dt><dd id="dGap">—</dd></div>
+            <div><dt>Thickness</dt><dd id="dThickness">—</dd></div>
+            <div><dt>Dot</dt><dd id="dDot">—</dd></div>
+            <div><dt>Outline</dt><dd id="dOutline">—</dd></div>
+            <div><dt>Colour</dt><dd><span class="swatch-dot" id="dColorSwatch" aria-hidden="true"></span><span id="dColorText">—</span></dd></div>
+          </dl>
+
+          <div class="skipped" id="dSkippedWrap" hidden>
+            <span class="skipped__label" id="dSkippedLabel">Mapped with omissions</span>
+            <ul class="skip-list" id="dSkipped" aria-labelledby="dSkippedLabel"></ul>
+          </div>
+
+          <p class="note" id="dNote"></p>
+        </article>
+
+        <article class="card card--stage" aria-label="Decoded crosshair preview">
+          <div class="stage" id="decodeStage">
+            <canvas id="decodeCanvas" aria-label="Preview of the decoded crosshair" role="img"></canvas>
+            <span class="stage__empty" id="decodeEmpty" hidden>Paste a code to see the reticle</span>
+          </div>
+          <div class="stage__bar">
+            <p class="caption" id="decodeCaption">3× zoom — waiting for a valid crosshair</p>
+            <div class="zoom">
+              <label class="sr-only" for="zoomSlider">Preview zoom</label>
+              <input class="range" id="zoomSlider" type="range" min="2" max="5" step="0.5" value="3">
+              <span class="value-badge value-badge--static" id="zoomBadge" aria-hidden="true">3×</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ 02 · Builder ============================ -->
+    <section class="lab" id="builder" aria-labelledby="builderTitle">
+      <div class="lab__grid lab__grid--flip">
+        <article class="card">
+          <header class="card__head">
+            <span class="kicker">02 · Builder</span>
+            <span class="pill pill--ok">Live share code</span>
+          </header>
+          <h2 id="builderTitle">Build a crosshair, copy the code</h2>
+          <p class="sub">Tune the reticle and watch the share code update as you go. Sizes snap to half-pixels,
+            exactly like the decoder. Click a value chip to type an exact number.</p>
+
+          <div class="controls">
+            <div>
+              <div class="control__top">
+                <label for="bLength">Length</label>
+                <span class="value-badge" id="bLengthBadge" role="button" tabindex="0" aria-label="Edit exact length">6 px</span>
+              </div>
+              <input class="range" id="bLength" type="range" min="0" max="20" step="0.5" value="6">
+            </div>
+            <div>
+              <div class="control__top">
+                <label for="bGap">Gap</label>
+                <span class="value-badge" id="bGapBadge" role="button" tabindex="0" aria-label="Edit exact gap">3 px</span>
+              </div>
+              <input class="range" id="bGap" type="range" min="0" max="20" step="0.5" value="3">
+            </div>
+            <div>
+              <div class="control__top">
+                <label for="bThickness">Thickness</label>
+                <span class="value-badge" id="bThicknessBadge" role="button" tabindex="0" aria-label="Edit exact thickness">2 px</span>
+              </div>
+              <input class="range" id="bThickness" type="range" min="1" max="8" step="0.5" value="2">
+            </div>
+
+            <div class="switches">
+              <button class="switch" id="bDot" type="button" role="switch" aria-checked="true">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>Dot
+              </button>
+              <button class="switch" id="bOutline" type="button" role="switch" aria-checked="true">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>Outline
+              </button>
+            </div>
+
+            <div>
+              <span class="field-label" id="bColorsLabel">Colour</span>
+              <div class="swatches" id="bColors" role="group" aria-labelledby="bColorsLabel">
+                <button class="swatch" type="button" data-color="ffb020" aria-pressed="true" aria-label="Amber #ffb020"></button>
+                <button class="swatch" type="button" data-color="38d3f2" aria-pressed="false" aria-label="Cyan #38d3f2"></button>
+                <button class="swatch" type="button" data-color="e8ecf2" aria-pressed="false" aria-label="White #e8ecf2"></button>
+                <button class="swatch" type="button" data-color="3ddc97" aria-pressed="false" aria-label="Green #3ddc97"></button>
+                <button class="swatch" type="button" data-color="ff5ac8" aria-pressed="false" aria-label="Pink #ff5ac8"></button>
+                <button class="swatch" type="button" data-color="ff5c6c" aria-pressed="false" aria-label="Red #ff5c6c"></button>
+                <label class="swatch swatch--custom" aria-label="Custom colour">
+                  <input id="bCustomColor" type="color" value="#ffb020">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="code-strip code-strip--spaced">
+            <code class="code-out" id="builderCode" aria-live="polite">OTL1-…</code>
+            <div class="code-strip__actions">
+              <button class="btn btn--primary btn--sm" id="copyBuilderBtn" type="button">Copy share code</button>
+              <button class="btn btn--ghost btn--sm" id="openBuilderBtn" type="button">Open in decoder</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--stage" aria-label="Built crosshair preview">
+          <div class="stage" id="buildStage">
+            <canvas id="buildCanvas" aria-label="Preview of the crosshair being built" role="img"></canvas>
+          </div>
+          <div class="stage__bar">
+            <p class="caption" id="builderCaption"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ 03 · Sensitivity ============================ -->
+    <section class="lab" id="sensitivity" aria-labelledby="sensTitle">
+      <div class="lab__grid">
+        <article class="card">
+          <header class="card__head">
+            <span class="kicker">03 · Sensitivity</span>
+            <span class="pill pill--muted">Hipfire transfer</span>
+          </header>
+          <h2 id="sensTitle">Move your aim between games</h2>
+          <p class="sub">Enter your sensitivity and mouse DPI, pick the game it comes from and the game you're moving to.
+            The transfer matches the degrees turned per raw mouse count, so your hand does the same amount of work in both.</p>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="fromGame">From game</label>
+              <select id="fromGame" name="fromGame"></select>
+            </div>
+            <button class="swap" id="swapBtn" type="button" aria-label="Swap from and to games" title="Swap games">⇄</button>
+            <div class="field">
+              <label for="toGame">To game</label>
+              <select id="toGame" name="toGame"></select>
+            </div>
+          </div>
+
+          <div class="field-grid field-grid--two">
+            <div class="field">
+              <label for="dpiInput">Mouse DPI</label>
+              <input id="dpiInput" name="dpi" type="number" inputmode="decimal" min="1" step="1" value="800">
+            </div>
+            <div class="field">
+              <label for="sensInput">Sensitivity</label>
+              <input id="sensInput" name="sens" type="number" inputmode="decimal" step="0.001" value="0.4">
+            </div>
+          </div>
+
+          <p class="hint" id="sensUnitHint"></p>
+          <p class="note" id="fromNote"></p>
+        </article>
+
+        <article class="card card--result" aria-label="Sensitivity results">
+          <div class="result-block">
+            <span class="result-label">360° turn distance</span>
+            <div class="result-big"><span id="outCm">—</span><span class="result-unit">cm</span></div>
+            <p class="result-sub" id="outSub"></p>
+          </div>
+          <div class="result-conv">
+            <span class="result-label">Same aim in <b id="outConvGame">…</b></span>
+            <div class="result-line">
+              <output class="result-value" id="outConv" for="fromGame toGame dpiInput sensInput">—</output>
+              <span class="pill pill--muted" id="convConfidence">…</span>
+              <button class="btn btn--ghost btn--sm" id="copyConvBtn" type="button">Copy value</button>
+            </div>
+          </div>
+          <p class="note" id="sensNote"></p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot__col">
+        <strong>Sightline Playground</strong> — MIT licensed. Not affiliated with Riot Games, Valve, or Epic Games.
+        Game names appear only as factual references in the editable games list. This page copies the behaviour of the
+        desktop app's decoder, encoder, preview and sensitivity math; when they disagree, the app's source is the reference.
+      </div>
+      <div class="foot__links">
+        <a href="https://github.com/vasugupta-devx/Sightline">Sightline on GitHub</a>
+        <a href="https://github.com/vasugupta-devx/Sightline/blob/main/godot/ui/crosshair_code.gd">crosshair_code.gd</a>
+        <a href="https://github.com/vasugupta-devx/Sightline/blob/main/content/games.toml">games.toml</a>
+        <a href="https://github.com/vasugupta-devx/Sightline/blob/main/crates/input_cal/src/sensitivity.rs">sensitivity.rs</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <script src="playground.js"></script>
+</body>
+</html>

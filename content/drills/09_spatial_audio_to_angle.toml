@@ -1,0 +1,76 @@
+schema_version = 1
+id = "09_spatial_audio_to_angle"
+number = 9
+title = "Spatial Audio-to-Angle"
+archetype = "spatial_audio_to_angle"
+summary = "Locate a target from a 3-D audio cue alone, snap to the bearing and clear it before the next cue."
+tags = ["audio", "reaction", "angle", "cue"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "pistol_service"
+mod_required = ""
+axis = "reaction"
+
+[arena]
+map = "cqb_duel_box"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-7.0, 0.0, -7.0]
+bounds_max = [7.0, 2.0, 7.0]
+
+[params]
+target_count = 1
+audio_cues = 1
+grid_center = [0.0, 1.6, -7.0]
+target_radius_m = 0.36
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.35
+reaction_window_ms = 800
+
+[scoring]
+points_per_hit = 14.0
+points_per_kill = 120.0
+combo_bonus_per_stack = 0.05
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tight targets and short cue-to-shot windows; relies on sound, not sight."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.2
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Larger targets and a longer reaction window for learning cue directions."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Slightly larger hit sphere with a relaxed cue window."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Higher score multiplier; a wrong guess on the bearing costs tempo."

@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/input_cal",
+    "crates/sim_core",
+    "crates/telemetry",
+    "crates/gdext_bridge",
+    "crates/sens_ml",
+]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "0.8.23"
+thiserror = "1.0.69"
+tempfile = "3.27.0"
+rusqlite = { version = "0.37.0", features = ["bundled"] }
+godot = "0.5.6"
+
+# Release budgets are enforced by the CI size gate, and these settings keep the
+# gdext bridge small and free of panic-unwinding overhead on the hot path.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+# Tests for sim_core / input_cal run in well under a second even in debug, but
+# optimising dependencies keeps `cargo test` snappy after the first build.
+[profile.dev.package."*"]
+opt-level = 2

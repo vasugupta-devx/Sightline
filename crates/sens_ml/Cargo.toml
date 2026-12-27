@@ -1,0 +1,10 @@
+[package]
+name = "sens_ml"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Explainable, offline sensitivity optimizer for Open Tactical Lab (pure Rust, no game hooks)."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

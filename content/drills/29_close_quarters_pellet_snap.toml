@@ -1,0 +1,79 @@
+schema_version = 1
+id = "29_close_quarters_pellet_snap"
+number = 29
+title = "Close-Quarters Pellet Snap"
+archetype = "close_quarters_pellet_snap"
+summary = "Snap-flick a pump shotgun between tight-room targets at 3-10 m, landing as many pellets as possible in one click before the next contact appears."
+tags = ["shotgun", "pellet", "flick", "cqb", "close-quarters"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "cs_shotgun_pump"
+mod_required = ""
+axis = "accuracy"
+
+[arena]
+map = "cqb_duel_box"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-7.0, 0.0, -9.0]
+bounds_max = [7.0, 2.0, 7.0]
+
+[params]
+target_count = 3
+spawn_min = [-5.0, 1.0, -9.0]
+spawn_max = [5.0, 1.8, -4.0]
+min_spacing_m = 1.4
+target_radius_m = 0.34
+head_radius_m = 0.13
+head_offset_m = 0.32
+target_hp = 90.0
+respawn_delay_s = 0.15
+reaction_window_ms = 550
+deadzone_speed_mps = 0.35
+
+[scoring]
+points_per_hit = 6.0
+points_per_kill = 100.0
+combo_bonus_per_stack = 0.06
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1
+notes = "Tight pellets: centre the snap and accept the pump cycle."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.2
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Bigger targets absorb more pellets; greedy flicks still work."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1
+target_radius_scale = 1.05
+target_speed_scale = 1
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Slightly larger targets with a relaxed snap window."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Higher score multiplier; every pellet counts at this spread."

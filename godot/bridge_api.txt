@@ -1,0 +1,59 @@
+# Open Tactical Lab — gdext_bridge public API manifest (v1)
+# Locked contract between crates/gdext_bridge (Rust) and godot/ (GDScript).
+# Format: Class.member(args) -> return   |  signal Class.name(args)
+# The Rust contract test asserts this file matches `gdext_bridge::contract::manifest()`.
+# GDScript must only call members listed here.
+
+# --- InputCalNode (extends Node) ---
+InputCalNode.list_games() -> String
+InputCalNode.get_game(game_id: String) -> String
+InputCalNode.convert_sens(game_from: String, sens_from: float, game_to: String) -> float
+InputCalNode.to_cm360(game_id: String, sens: float, dpi: float, zoom: float) -> String
+InputCalNode.from_cm360(game_id: String, cm360: float, dpi: float) -> float
+InputCalNode.ads_multiplier(hip_hfov_deg: float, zoom: float, mdm_percent: float) -> float
+InputCalNode.fov_vfov(hfov_deg: float, aspect_w: float, aspect_h: float) -> float
+InputCalNode.fov_hfov(vfov_deg: float, aspect_w: float, aspect_h: float) -> float
+InputCalNode.export_config(game_id: String, sens: float, dpi: float, zoom: float, mdm_percent: float, hip_hfov_deg: float) -> String
+InputCalNode.set_custom_m_yaw(m_yaw: float) -> void
+InputCalNode.get_effective_dpi() -> float
+InputCalNode.dpi_start(nominal_dpi: float, pass_distances_cm: PackedFloat32Array) -> String
+InputCalNode.dpi_submit_pass(counts_x: float, counts_y: float, lateral_drift_cm: float) -> String
+InputCalNode.dpi_cancel() -> void
+InputCalNode.dpi_state() -> String
+InputCalNode.raw_push(dx: float, dy: float, timestamp_us: int) -> void
+InputCalNode.raw_drain(now_us: int) -> PackedFloat32Array
+InputCalNode.raw_reset() -> void
+
+# --- DrillRunnerNode (extends Node) ---
+DrillRunnerNode.list_drills() -> String
+DrillRunnerNode.list_weapons() -> String
+DrillRunnerNode.set_weapon(weapon_id: String) -> void
+DrillRunnerNode.set_realistic_mag_cap(enabled: bool) -> void
+DrillRunnerNode.configure(drill_id: String, preset: String) -> bool
+DrillRunnerNode.reset() -> void
+DrillRunnerNode.set_aim_model(deg_per_count: float) -> void
+DrillRunnerNode.advance(delta_s: float, dx_counts: float, dy_counts: float, move_fwd: float, move_strafe: float, buttons: int) -> void
+DrillRunnerNode.get_snapshot() -> PackedFloat32Array
+DrillRunnerNode.get_pellet_marks() -> String
+DrillRunnerNode.get_targets() -> PackedFloat32Array
+DrillRunnerNode.get_axis_scores() -> PackedFloat32Array
+DrillRunnerNode.get_result_json() -> String
+DrillRunnerNode.shots_json() -> String
+DrillRunnerNode.get_drill_meta() -> String
+DrillRunnerNode.current_drill_id() -> String
+DrillRunnerNode.is_configured() -> bool
+DrillRunnerNode.is_finished() -> bool
+signal DrillRunnerNode.drill_event(kind: int, target_id: int, value: float, flags: int)
+signal DrillRunnerNode.drill_finished(score: int)
+
+# --- TelemetryNode (extends Node) ---
+TelemetryNode.open(db_path: String) -> bool
+TelemetryNode.close() -> void
+TelemetryNode.is_open() -> bool
+TelemetryNode.flush() -> bool
+TelemetryNode.log_session(json: String) -> int
+TelemetryNode.query_recent(limit: int) -> String
+TelemetryNode.query_baselines(days: int) -> String
+TelemetryNode.recommend() -> String
+TelemetryNode.query_session_shots(session_id: int) -> String
+TelemetryNode.sens_report(request_json: String) -> String

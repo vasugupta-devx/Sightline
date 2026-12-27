@@ -1,0 +1,80 @@
+schema_version = 1
+id = "08_peek_cover_discipline"
+number = 8
+title = "Peek & Cover Discipline"
+archetype = "peek_cover_discipline"
+summary = "Trade short alternating peeks from cover: stop moving, land the burst inside the exposure window, then reset."
+tags = ["peeking", "cover", "discipline", "jiggle"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "movement"
+
+[arena]
+map = "tac_site_a"
+player_spawn = [0.0, 0.0, 0.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-11.0, 0.0, -13.0]
+bounds_max = [11.0, 3.2, 8.0]
+
+[params]
+target_count = 1
+line_half_width_m = 9.0
+grid_center = [0.0, 1.6, -11.0]
+target_radius_m = 0.32
+head_radius_m = 0.13
+head_offset_m = 0.32
+bot_peek_ms = 950
+bot_hidden_ms = 700
+initial_delay_ms = 250
+peek_style = "alternate"
+deadzone_speed_mps = 0.35
+reaction_window_ms = 700
+
+[scoring]
+points_per_hit = 12.0
+points_per_kill = 110.0
+combo_bonus_per_stack = 0.06
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Short exposures and tight targets; counter-strafe before you shoot."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.25
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Longer peek windows and larger targets; good for learning the rhythm."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Slightly longer exposures with a relaxed reaction window."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Shorter peeks and higher stakes; make the first burst count."

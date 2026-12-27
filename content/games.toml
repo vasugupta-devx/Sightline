@@ -1,0 +1,385 @@
+# Open Tactical Lab — sensitivity database (schema v1, see content/schemas/games.schema.md)
+#
+# yaw_deg = degrees of camera rotation per raw mouse count at sensitivity = 1.0.
+# Game names are factual references only; Open Tactical Lab is not affiliated with or endorsed by
+# any game publisher. Every value is editable by the user; yaw_confidence records provenance.
+#   confirmed   = documented engine constant / widely corroborated
+#   community   = cross-checked against community converters and pro settings
+#   approximate = FOV-dependent or measured indirectly; verify with a 360° turn in-game
+schema_version = 1
+
+[[games]]
+id = "valorant"
+name = "VALORANT"
+family = "tac_fps"
+yaw_deg = 0.07
+sens_unit = "decimal"
+sens_min = 0.01
+sens_max = 5.0
+yaw_confidence = "confirmed"
+source_note = "Documented 0.07 yaw; widely corroborated in-game 360° measurements."
+hip_hfov_deg = 103.0
+[games.export]
+label = "VALORANT settings"
+template = 'MouseSensitivity={sens}'
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS (rifle)"
+zoom = 1.15
+[[games.scopes]]
+id = "scope_2x"
+label = "2× scope"
+zoom = 2.0
+[[games.scopes]]
+id = "scope_4x"
+label = "4× sniper scope"
+zoom = 3.5
+
+[[games]]
+id = "cs2"
+name = "Counter-Strike 2"
+family = "tac_fps"
+yaw_deg = 0.022
+sens_unit = "decimal"
+sens_min = 0.1
+sens_max = 10.0
+yaw_confidence = "confirmed"
+source_note = "Source 2 default m_yaw = 0.022 (documented engine constant)."
+hip_hfov_deg = 106.26
+[games.export]
+label = "CS2 console"
+template = 'sensitivity "{sens}"; zoom_sensitivity_ratio_mouse "{ads_mult}"'
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads_1x"
+label = "1× scope (AUG / SG)"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_2x"
+label = "2× scope (AWP / SSG)"
+zoom = 2.0
+[[games.scopes]]
+id = "scope_4x"
+label = "4× zoom (AWP double-zoom)"
+zoom = 4.0
+
+[[games]]
+id = "fortnite"
+name = "Fortnite (X-axis %)"
+family = "battle_royale"
+yaw_deg = 0.005555
+sens_unit = "percent"
+sens_min = 1.0
+sens_max = 100.0
+yaw_confidence = "confirmed"
+source_note = "Yaw is 0.5555 at 100% sensitivity, i.e. 0.005555 per 1%. Enter sensitivity as a percentage (8.5 = 8.5%)."
+hip_hfov_deg = 90.0
+[games.export]
+label = "Fortnite config (GameUserSettings.ini)"
+template = '''MouseSensitivity={sens}
+MouseSensitivityY={sens}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_2x"
+label = "2× scope"
+zoom = 2.0
+
+[[games]]
+id = "fortnite_legacy"
+name = "Fortnite (legacy 0–1 slider)"
+family = "battle_royale"
+yaw_deg = 0.5555
+sens_unit = "legacy_0_1"
+sens_min = 0.01
+sens_max = 1.0
+yaw_confidence = "confirmed"
+source_note = "Legacy 0.01–1.00 X-axis slider: sensitivity = percentage / 100, yaw = 0.5555. Identical physical result to the percent row."
+hip_hfov_deg = 90.0
+[games.export]
+label = "Fortnite legacy config"
+template = '''MouseSensitivity={sens}
+MouseSensitivityY={sens}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+
+[[games]]
+id = "apex_legends"
+name = "Apex Legends"
+family = "battle_royale"
+yaw_deg = 0.022
+sens_unit = "decimal"
+sens_min = 0.1
+sens_max = 10.0
+yaw_confidence = "community"
+source_note = "Source-engine yaw 0.022; 1.0 matches CS2 1.0. Mouse-sensitivity converters agree to < 0.1%."
+hip_hfov_deg = 110.0
+[games.export]
+label = "Apex autoexec.cfg"
+template = '''mouse_sensitivity "{sens}"
+zoom_sensitivity_ratio_mouse "{ads_mult}"'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_2x"
+label = "2× / 3× optic"
+zoom = 2.0
+[[games.scopes]]
+id = "scope_6x"
+label = "6× / 8× optic"
+zoom = 4.0
+
+[[games]]
+id = "overwatch2"
+name = "Overwatch 2"
+family = "hero_arena"
+yaw_deg = 0.0066
+sens_unit = "decimal"
+sens_min = 0.5
+sens_max = 100.0
+yaw_confidence = "confirmed"
+source_note = "Community-verified 0.0066 (also matches KovaaK's Sensitivity Matcher)."
+hip_hfov_deg = 103.0
+[games.export]
+label = "Overwatch 2 settings.cfg"
+template = '''MouseSensitivity={sens}
+RelativeAimSensitivity={sens}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS (most heroes)"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_4x"
+label = "Widow / Ana scoped"
+zoom = 2.5
+
+[[games]]
+id = "r6_siege"
+name = "Rainbow Six Siege"
+family = "tac_fps"
+yaw_deg = 0.00572958
+sens_unit = "decimal"
+sens_min = 1.0
+sens_max = 100.0
+yaw_confidence = "confirmed"
+source_note = "Ubisoft default yaw 0.00572958 per sensitivity unit (documented config default)."
+hip_hfov_deg = 90.0
+[games.export]
+label = "Siege GameSettings.ini"
+template = '''MouseSensitivity={sens}
+MouseSensitivityADS={ads_mult}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_2x"
+label = "2.5× / ACOG"
+zoom = 2.0
+[[games.scopes]]
+id = "scope_12x"
+label = "12× (glaz-style)"
+zoom = 4.0
+
+[[games]]
+id = "cod_warzone"
+name = "Call of Duty / Warzone"
+family = "battle_royale"
+yaw_deg = 0.0066
+sens_unit = "decimal"
+sens_min = 1.0
+sens_max = 20.0
+yaw_confidence = "community"
+source_note = "IW-engine yaw 0.0066, 1:1 with Overwatch 2 values."
+hip_hfov_deg = 100.0
+[games.export]
+label = "Call of Duty settings (values)"
+template = '''Mouse Sensitivity: {sens}
+ADS Sensitivity Multiplier: {ads_mult}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_4x"
+label = "4× scope"
+zoom = 2.5
+
+[[games]]
+id = "marvel_rivals"
+name = "Marvel Rivals"
+family = "hero_arena"
+yaw_deg = 0.0175
+sens_unit = "decimal"
+sens_min = 1.0
+sens_max = 20.0
+yaw_confidence = "community"
+source_note = "Community-measured 0.0175 (a quarter of Valorant's 0.07). Some converters list other values — verify with a 360° turn."
+hip_hfov_deg = 103.0
+[games.export]
+label = "Marvel Rivals settings"
+template = 'Mouse Sensitivity: {sens}'
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+
+[[games]]
+id = "the_finals"
+name = "The Finals"
+family = "hero_arena"
+yaw_deg = 0.001
+sens_unit = "decimal"
+sens_min = 1.0
+sens_max = 100.0
+yaw_confidence = "approximate"
+source_note = "1–100 slider, community-measured yaw 0.001 (CS2 sensitivity × ~22). Treat as approximate."
+hip_hfov_deg = 100.0
+[games.export]
+label = "The Finals settings"
+template = 'Mouse Sensitivity: {sens}'
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+
+[[games]]
+id = "tarkov"
+name = "Escape from Tarkov"
+family = "extraction"
+yaw_deg = 0.125
+sens_unit = "decimal"
+sens_min = 0.05
+sens_max = 5.0
+yaw_confidence = "approximate"
+source_note = "Widely published converter yaw 0.125; depends on in-game FOV setting — verify with a 360° turn."
+hip_hfov_deg = 75.0
+[games.export]
+label = "Tarkov settings (values)"
+template = '''Mouse sensitivity: {sens}
+Aim sensitivity: {ads_mult}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+[[games.scopes]]
+id = "scope_4x"
+label = "Scope"
+zoom = 3.0
+
+[[games]]
+id = "pubg"
+name = "PUBG: Battlegrounds"
+family = "battle_royale"
+yaw_deg = 0.002222
+sens_unit = "decimal"
+sens_min = 1.0
+sens_max = 100.0
+yaw_confidence = "approximate"
+source_note = "Uses an FOV-dependent (logarithmic) curve in-game; 0.002222 is the community reference at default FPP FOV. Approximate."
+hip_hfov_deg = 90.0
+[games.export]
+label = "PUBG settings"
+template = '''Mouse Sensitivity: {sens}
+Aim Sensitivity: {ads_mult}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "ADS"
+zoom = 1.25
+
+[[games]]
+id = "halo_infinite"
+name = "Halo Infinite"
+family = "hero_arena"
+yaw_deg = 0.0225
+sens_unit = "decimal"
+sens_min = 0.5
+sens_max = 20.0
+yaw_confidence = "approximate"
+source_note = "Community-measured yaw 0.0225 per sensitivity unit (~2% faster than CS2)."
+hip_hfov_deg = 104.0
+[games.export]
+label = "Halo Infinite settings"
+template = '''Mouse Sensitivity: {sens}
+Zoom Sensitivity: {ads_mult}'''
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0
+[[games.scopes]]
+id = "ads"
+label = "Zoom"
+zoom = 1.5
+
+[[games]]
+id = "custom"
+name = "Custom (m_yaw)"
+family = "tac_fps"
+yaw_deg = 0.022
+sens_unit = "m_yaw"
+sens_min = 0.001
+sens_max = 0.5
+yaw_confidence = "confirmed"
+source_note = "Custom Source-style engine: sensitivity IS m_yaw (degrees per count). Override the default 0.022 in the converter."
+uses_custom_m_yaw = true
+hip_hfov_deg = 106.26
+[games.export]
+label = "Custom m_yaw console"
+template = 'm_yaw {yaw}'
+[[games.scopes]]
+id = "hip"
+label = "Hipfire"
+zoom = 1.0

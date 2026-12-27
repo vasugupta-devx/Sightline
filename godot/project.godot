@@ -1,0 +1,51 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Sightline"
+config/description="Sightline — clean-room, MIT-licensed universal FPS aim trainer (Godot 4 Forward+ + Rust gdext bridge). Not affiliated with Riot Games, Valve, or Epic Games."
+config/version="1.0.0-rc1"
+run/main_scene="res://main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Sightline"
+config/icon="res://assets/branding/sightline_logo.png"
+config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/show_image=true
+boot_splash/image="res://assets/branding/sightline_splash.png"
+boot_splash/fullsize=false
+boot_splash/bg_color=Color(0.047, 0.055, 0.067, 1)
+
+[autoload]
+
+Services="*res://autoload/services.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="disabled"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+rendering_device/driver.windows="d3d12"
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=1
+anti_aliasing/quality/use_debanding=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+environment/ssao/half_size=false
+environment/ssao/quality=2
+environment/defaults/default_clear_color=Color(0.047, 0.055, 0.067, 1)
+textures/vram_compression/import_etc2_astc=false
+textures/default_filters/anisotropic_filtering_level=4

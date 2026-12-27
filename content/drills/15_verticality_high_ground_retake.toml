@@ -1,0 +1,77 @@
+schema_version = 1
+id = "15_verticality_high_ground_retake"
+number = 15
+title = "Verticality & High-Ground Retake"
+archetype = "verticality_high_ground_retake"
+summary = "Clear three targets spread across the arena's vertical tiers to train steep-angle flicks and high-ground retakes."
+tags = ["verticality", "high-ground", "retake", "angle-clearing"]
+flagship = false
+games = ["valorant", "cs2"]
+difficulty = "competitive"
+duration_s = 60.0
+weapon = "ar_standard"
+mod_required = ""
+axis = "angle_clearing"
+
+[arena]
+map = "vertical_arena"
+player_spawn = [0.0, 0.0, 6.0]
+player_yaw_deg = 0.0
+player_pitch_deg = 0.0
+bounds_min = [-14.0, 0.0, -14.0]
+bounds_max = [14.0, 7.0, 14.0]
+
+[params]
+target_count = 3
+spawn_min = [-9.0, 1.2, -20.0]
+spawn_max = [9.0, 6.5, -8.0]
+min_spacing_m = 2.0
+target_radius_m = 0.36
+head_radius_m = 0.13
+head_offset_m = 0.32
+respawn_delay_s = 0.20
+reaction_window_ms = 800
+
+[scoring]
+points_per_hit = 12.0
+points_per_kill = 110.0
+combo_bonus_per_stack = 0.05
+miss_time_penalty_ms = 0
+late_hit_multiplier = 0.5
+
+[presets.tac_fps]
+label = "Tactical FPS"
+target_radius_scale = 0.85
+target_speed_scale = 0.8
+exposure_scale = 0.9
+reaction_window_scale = 0.9
+score_multiplier = 1.0
+notes = "Tighter targets on every tier; recompute your angle before each retake."
+
+[presets.hero_arena]
+label = "Hero Arena"
+target_hp_scale = 1.15
+target_radius_scale = 1.2
+target_speed_scale = 1.15
+exposure_scale = 1.2
+reaction_window_scale = 1.15
+score_multiplier = 0.9
+notes = "Larger targets and a relaxed window for arena-style vertical fights."
+
+[presets.battle_royale]
+label = "Battle Royale"
+target_hp_scale = 1.05
+target_radius_scale = 1.05
+target_speed_scale = 1.0
+exposure_scale = 1.1
+reaction_window_scale = 1.1
+score_multiplier = 0.95
+notes = "Mixed vertical distances with a slightly larger hit sphere."
+
+[presets.extraction]
+label = "Extraction"
+target_radius_scale = 0.95
+target_speed_scale = 0.9
+exposure_scale = 0.95
+score_multiplier = 1.1
+notes = "Higher multiplier; steep angles punish over-adjusting between tiers."

@@ -116,8 +116,8 @@ The Playground is a faithful JavaScript port of the app's own code: [`godot/ui/c
 
 | File | Details |
 | --- | --- |
-| `Sightline-Setup-v1.0.0.exe` | Inno Setup 6 installer, **41,658,368 B** (≈ 39.73 MiB) |
-| SHA-256 | `4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9` (also listed in `SHA256SUMS.txt` on the release page) |
+| `Sightline-Setup-v1.0.0.exe` | Inno Setup 6 installer, **40,292,588 B** (≈ 38.43 MiB) |
+| SHA-256 | `2837608EEB8886379EBE3D14D7643B9E7C0C934FFBE8B0C3A466838664F1DAB2` (also listed in `SHA256SUMS.txt` on the release page) |
 | Install scope | Per-user by default (no UAC prompt); an all-users install can be chosen in the wizard. x64 only. |
 | Shortcuts | Start Menu shortcut (on by default), optional Desktop shortcut, optional launch when setup finishes |
 
@@ -436,17 +436,16 @@ fails at the missing `.so`.
 **v1.0.0-rc1 `[MEASURED]` (no clean-GPU benchmark this sprint `[GAP]`):** gdparse 16/16 touched
 `.gd` files parse (headless `--check-only` also exit 0), `cargo test --workspace --release`
 **146 passed / 0 failed**, content validation **42/42**, bridge guard **39 checks / 0 problems**,
-`size_gate.py --export dist/windows` **PASS** (BASE 233.00 MB / 350 MB including the stale
-pre-rebrand files still in the folder, FULL 233.00 MB / 500 MB). Windowed dev smoke **140/142**
-and exported QA **138/142** - the only failures were FPS gates (`fps_avg_ge_240` 153.8 dev /
-110.3 exported, `fps_1pct_low_ge_144` 131.1 / 40.3, `fps_window_sustained` 4011 ms) plus, on
-the cold exported launch, `boot_under_3s` (3463 ms), all while a `python` process held ≈3.5–5.6 GB
-and the machine ran at 18–66 % CPU load. All 10 new `v100_*` checks pass in both runs (tactile
-components, pill indicator alignment, squash toggle, precision slider, toast host, motion,
-OTL1 round trip, profile-code decode and rejected code). Installer: `Sightline-Setup-v1.0.0.exe`
-41,658,368 B, SHA-256 `4B1E7D64…BE3AC3F9`; silent per-user install and uninstall exit 0; installed
-build boots with window title `Sightline`; `%APPDATA%\Sightline` data survives uninstall.
-Details in `docs/STATUS.md` §16.
+`size_gate.py --export dist/windows` **PASS** (BASE 233.00 MB / 350 MB and FULL 233.00 MB / 500 MB
+before the cleanup rebuild; the final cleaned export below is 123.34 MB). Windowed dev smoke
+**140/142** and exported QA **138/142** (both on the pre-visual-pass build) - the only failures
+were FPS gates (`fps_avg_ge_240` 153.8 dev / 110.3 exported, `fps_1pct_low_ge_144` 131.1 / 40.3,
+`fps_window_sustained` 4011 ms) plus, on the cold exported launch, `boot_under_3s` (3463 ms), all
+while a `python` process held ≈3.5–5.6 GB and the machine ran at 18–66 % CPU load. All 10 new
+`v100_*` checks pass in both runs (tactile components, pill indicator alignment, squash toggle,
+precision slider, toast host, motion, OTL1 round trip, profile-code decode and rejected code).
+Earlier installer builds passed silent per-user install and uninstall; the final installer below
+was re-tested the same way. Details in `docs/STATUS.md` §16.
 
 **v1.0.0-rc1 visual pass `[MEASURED]` (this build):** gdtoolkit parse clean on every touched
 `.gd` file; Godot headless `--import` and boot exit 0 with zero errors; rebuilt export boots
@@ -460,12 +459,33 @@ back-to-back, 1.5 s each): full stack 149.7 / 146.5 FPS avg (1 % low 134.6 / 130
 and volumetric fog off, POM 6 + 4-split CSM + bloom + rim still on, 186.4 / 187.5 avg (1 % low
 168.4 / 164.4) - the full stack costs about **21 %**. SSR 24 steps vs off: mean absolute pixel
 difference 0.01-0.05 (nearly invisible on the rough floor); the probe with spherical projection
-costs about 6 % (box projection about 12 %) and stayed clean on dark trim. Export: `Sightline.pck`
-10,470,184 B (SHA-256 `27F38B78C6132BAD131E01D2E20A18D6D599EE30E27A7220EE6B901B546AAB80`),
-`Sightline.exe` byte-identical to the first export (`C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`).
-Installer `Sightline-Setup-v1.0.0.exe`: **41,658,368 B, SHA-256
-`4B1E7D649D699622604D9B2FA4774A9D130762E1E4CAFFCA9C100789BE3AC3F9`**. Details and A/B shots are in
-`docs/STATUS.md` 16.9. Clean-GPU FPS is still `[GAP]`.
+costs about 6 % (box projection about 12 %) and stayed clean on dark trim. That build's export:
+`Sightline.pck` 10,470,184 B (SHA-256 `27F38B78C6132BAD131E01D2E20A18D6D599EE30E27A7220EE6B901B546AAB80`),
+`Sightline.exe` byte-identical to the first export (`C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`);
+its installer (41,658,368 B, SHA-256 `4B1E7D64…BE3AC3F9`) is superseded by the cleaned rebuild
+below. Details and A/B shots are in `docs/STATUS.md` 16.9. Clean-GPU FPS is still `[GAP]`.
+
+**v1.0.0-rc1 cleaned rebuild `[MEASURED]` (final release assets):** the stale pre-rebrand
+`dist/windows/OpenTacticalLab.exe` + `.pck` files were recycled and the unused
+`godot/assets/textures/target_shell_albedo.jpg` (+ `.import`, no code references) was removed.
+Re-import exit 0, export exit 0; `Sightline.pck` 9,181,432 B (SHA-256
+`9C3AE6BF4414080F6D392FC5B14F377F0E2FB8392902DC6BBF5F52366B6A662F`), `Sightline.exe` unchanged
+(`C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`), `gdext_bridge.dll` 15,447,552 B
+(`50246FBEC96CFB1CF367C4358B7D53F62486FCF56DFC5D4EFF05B40E53C6C29B`). `size_gate.py --export
+dist/windows` **PASS**: BASE 123.34 MB / 350 MB, FULL 123.34 MB / 500 MB (was 233.01 MB with the
+stale files). Installer `Sightline-Setup-v1.0.0.exe`: **40,292,588 B (≈ 38.43 MiB), SHA-256
+`2837608EEB8886379EBE3D14D7643B9E7C0C934FFBE8B0C3A466838664F1DAB2`** (VersionInfo product
+`Sightline`, version `1.0.0.0`, description `Sightline Setup`, company `Sightline Open-Source`);
+silent per-user install exit 0 (installed exe/pck/dll hashes equal `dist/windows`, 37 content
+files, Start Menu shortcut created, Desktop shortcut absent), installed build boots with window
+title `Sightline` and responding, uninstall exit 0 (install dir, shortcut and uninstall key
+removed, user data hashes unchanged). Exported QA re-run on the cleaned tree (throwaway smoke
+export, configs restored byte-identical, isolated `OTL_DB_PATH`): **136 passed / 6 failed** -
+`boot_under_3s` (5150 ms cold launch of the QA export), `v040_vibrant_preset_restores_baseline`
+and `sens_report_outputs` (the saved profile is `vibrant` / `valorant`, the checks assume
+Balanced / CS2), and the 3 FPS gates (`fps_avg_ge_240` 44.5, `fps_1pct_low_ge_144` 39.2,
+`fps_window_sustained` 4003 ms) while a foreign process held the GPU at 97 %. User `settings.cfg`
+and `telemetry.db` hashes unchanged. Details in `docs/STATUS.md` 18.
 
 **v0.4.0-beta `[MEASURED]` (no clean-GPU benchmark this sprint `[GAP]`):** another program on
 this machine (a non-Godot `python.exe`, ~5 GB VRAM, GPU 40-71 % before and after every run) kept
@@ -576,15 +596,14 @@ runtime smoke harness on Godot 4.8 + a discrete GPU. `docs/STATUS.md` §13–§1
 
 - **Unsigned installer** - no code-signing certificate, so SmartScreen warns on first run `[GAP]`.
 - **Pre-release** - v1.0.0-rc1 is marked as a pre-release on GitHub because it is a release candidate.
-- **Clean-GPU FPS** - not measured on an idle GPU this sprint; the FPS gates failed only while another process held the GPU, and a human motion/a11y review of the tactile components has not been done `[GAP]`. Back-to-back `arena_preview` on the full cinematic stack measured ~150-170 FPS avg on `tac_site_a` (the stack costs ~21 % vs reflections + volumetric fog off); the Performance preset turns SSR, probe, volumetric fog, 8->4 POM layers and 4->2 shadow splits off to recover frame time.
+- **Clean-GPU FPS** - not measured on an idle GPU this sprint; the FPS gates failed only while another process held the GPU (at the last check a foreign process held the GPU at 97 % and the re-run exported QA averaged 44.5 FPS), and a human motion/a11y review of the tactile components has not been done `[GAP]`. Back-to-back `arena_preview` on the full cinematic stack measured ~150-170 FPS avg on `tac_site_a` (the stack costs ~21 % vs reflections + volumetric fog off); the Performance preset turns SSR, probe, volumetric fog, 8->4 POM layers and 4->2 shadow splits off to recover frame time.
 - **NVIDIA App / overlay** - the exe metadata, DX12 renderer and in-app instructions ship, but an entry in NVIDIA App and the Alt+Z overlay inside Sightline were not observed on this machine `[GAP]`.
 - **Existing settings keep the old outline** - a `settings.cfg` that already stored `outline="cyan"` still renders the cyan outline until you choose **Off** in Settings -> Targets -> Outline (the new default is `off` for fresh/reset settings).
-- **Exported QA harness** - not re-run after the visual pass; the rebuilt export was checked by launching it (title `Sightline`, responding, user data untouched).
+- **Exported QA harness** - re-run on the cleaned v1.0.0-rc1 tree: **136/142**; the 6 failures are `boot_under_3s` (5150 ms cold launch of the QA export), 2 checks that assume Balanced / CS2 defaults while the saved profile is `vibrant` / `valorant`, and the 3 FPS gates under foreign GPU load (44.5 avg / 39.2 1 % low while another process held the GPU at 97 %). The shipped export itself boots with title `Sightline`, responding, user data untouched.
 - **`tests/ui_preview.tscn` stills** were not re-run for v1.0.0 `[GAP]`.
 - **Cosmetic legacy names** - `bridge_api.txt` and some source header comments still say "Open Tactical Lab"; internal `OTL*` symbols and `OTL_DB_PATH` are intentionally unchanged.
 - **Linux** - the export preset exists and CI builds it, but it has not been run on a Linux desktop and there is no Linux installer; macOS is untested `[GAP]`.
 - **Installer scope** - tested in per-user (HKCU) mode only; the all-users path was not exercised `[GAP]`.
-- **Unused art** - an unused texture (`godot/assets/textures/target_shell_albedo.jpg`) and stale pre-rebrand files in `dist/windows/` (git-ignored, not shipped, not in the installer) are still in the local working tree pending removal.
 
 </details>
 

@@ -2014,3 +2014,69 @@ was not exercised. The installer is unsigned (SmartScreen will warn).
   assembled base), `godot-headless` (import + boot with `--quit-after 20`), `release-export`
   (Windows + Linux exports + size gate). The tag `v1.0.0-rc1` stays on `b73cdd1`, whose CI runs
   (52083946613 / 52083944988) failed only on the three workflow/test issues fixed in `a9512b1`.
+
+### 18. Cleanup, rebuilt export + installer, final release assets `[MEASURED]`
+
+- **Approved cleanups (owner said "complete the open")**: recycled to the Recycle Bin
+  `dist/windows/OpenTacticalLab.exe` (104,544,768 B) and `dist/windows/OpenTacticalLab.pck`
+  (9,165,568 B), and deleted tracked `godot/assets/textures/target_shell_albedo.jpg` (537,937 B)
+  + `.jpg.import` (1,082 B) - no code or scene references. Commit `15bd092` on `main`.
+- **Re-import / export on the cleaned tree**: `godot --headless --path godot --import` exit 0;
+  `--export-release "Windows Desktop" dist\windows\Sightline.exe` exit 0; `content/` re-mirrored
+  (robocopy /MIR). `dist/windows/`:
+  - `Sightline.exe` 104,537,088 B, SHA-256 `C0697B7F61DCB4C5F81E823A763D7AF847EF3C65F3276DDF29F54AF212AA3A9D`
+    (unchanged - release template byte-identical).
+  - `Sightline.pck` **9,181,432 B**, SHA-256 `9C3AE6BF4414080F6D392FC5B14F377F0E2FB8392902DC6BBF5F52366B6A662F`
+    (16.9, before the cleanup: 10,470,184 B).
+  - `gdext_bridge.dll` 15,447,552 B, SHA-256 `50246FBEC96CFB1CF367C4358B7D53F62486FCF56DFC5D4EFF05B40E53C6C29B` (unchanged).
+- **Size gate** (`py -3 tools/size_gate.py --export dist/windows --base-limit-mb 350 --full-limit-mb 500`):
+  **RESULT: PASS** - BASE 123.34 MB / 350 MB, FULL 123.34 MB / 500 MB (content 0.16 MB,
+  gdext_bridge.dll 14.73 MB, Sightline.exe 99.69 MB, Sightline.pck 8.76 MB). The 233.00 MB
+  reported in 16.6 included the recycled stale files; the final figure is **123.34 MB**.
+- **Installer rebuilt** (`powershell -ExecutionPolicy Bypass -File tools\build_installer.ps1 -Version 1.0.0`,
+  ISCC 6.7.3): `dist/Sightline-Setup-v1.0.0.exe` **40,292,588 B (38.43 MiB)**, SHA-256
+  **`2837608EEB8886379EBE3D14D7643B9E7C0C934FFBE8B0C3A466838664F1DAB2`**; VersionInfo
+  ProductName `Sightline`, ProductVersion `1.0.0.0`, FileDescription `Sightline Setup`,
+  CompanyName `Sightline Open-Source`. `dist/SHA256SUMS.txt` regenerated (93 B, one line, same
+  hash).
+- **Final installer end-to-end test** (silent, `/DIR=%TEMP%\opencode\sl_install_test`, per-user
+  HKCU): install exit 0 in 7.6 s; installed `Sightline.exe` / `Sightline.pck` / `gdext_bridge.dll`
+  SHA-256 equal to `dist/windows`, `content/` 37 files, `LICENSE.txt`, `unins000.exe/.dat`;
+  uninstall registry key `Sightline` / `1.0.0` / `Sightline Open-Source`; Start Menu shortcut
+  created, Desktop shortcut absent. Installed build launched with `OTL_DB_PATH=user://install_test.db`:
+  alive after 12 s, title `Sightline`, responding. Uninstall exit 0 in 2.1 s: install dir,
+  Start Menu shortcut and registry key removed; test DB sidecars (3) removed.
+  `%APPDATA%\Sightline\settings.cfg` SHA-256 `6369AAB7C5DCF5E8410FFEE8339E5B150F61828664E086C902BEB84786384622`
+  and `telemetry.db` SHA-256 `F1FE8A3833FB15259308C0B31AD01865B9A1249EA1BA57A3ED71467D25A6DB6F`
+  unchanged before/after. The shipped export was also boot-checked directly
+  (`OTL_DB_PATH=user://qa_clean.db`): alive after 12 s, title `Sightline`, responding, test DB
+  sidecars removed, both user-data hashes unchanged.
+- **Exported QA re-run on the cleaned tree** (throwaway QA export in `%TEMP%\opencode\qa_export_rc1\`:
+  `project.godot` `run/main_scene` -> `res://tests/runtime_smoke.tscn` and both
+  `export_presets.cfg` `exclude_filter` tests included; backed up to `qa_rc1_backup`, export exit
+  0, both files restored byte-identical - `project.godot` SHA-256
+  `adc55fd344954a215f26b8f8fae69ebdfae911166bc4561ac73b74ef2c7820c1`, `export_presets.cfg` SHA-256
+  `d93a51f7347f74013eb121d81bb62e9d942140664339edec5c5716c0304f7466`, `git status` clean for both;
+  QA folder deleted afterwards). QA export: `Sightline.exe` 104,537,088 B, `Sightline.pck`
+  9,302,280 B. Run windowed with `OTL_DB_PATH=user://qa_rc1.db`, log
+  `%TEMP%\opencode\smoke_rc1_export.log`: **136 passed / 6 failed**:
+  - `boot_under_3s` - boot_ms=5150, ready_at_ms=5375 (cold release-template launch of the QA export).
+  - `v040_vibrant_preset_restores_baseline` - grade=vibrant sat=1.420 glow=0.580 preset=vibrant
+    (was vibrant): the check assumes the Balanced baseline; the saved profile is `vibrant`.
+  - `sens_report_outputs` - outputs=2 rec_game=valorant rec_sens=0.991: the check assumes the CS2
+    default; the saved game is `valorant`.
+  - `fps_avg_ge_240` - 44.5; `fps_1pct_low_ge_144` - 39.2; `fps_window_sustained` - window
+    4003 ms, frames 177, p50 44.8. `nvidia-smi` at the time: GPU 97 % utilization, 5,332 / 6,141
+    MiB used by foreign processes (including a `python` process with ~6.2 GB working set).
+  - After the run `settings.cfg` and `telemetry.db` hashes unchanged (`6369AAB7...`, `F1FE8A38...`);
+    test DB removed by the harness (`qa_rc1.db*` absent). The process exit code was not captured
+    (PowerShell 5.1 returned null after timed `WaitForExit`); `WaitForExit` returned true (no timeout).
+- **Superseded numbers**: 16.7 / 16.9 list the pre-cleanup installer (41,658,368 B, SHA-256
+  `4B1E7D64...`) and pck (10,470,184 B); 17 records the release assets uploaded at that time
+  (asset ids 951248821 / 951249160). They are replaced on release 499350158 by the cleaned
+  installer above (40,292,588 B, `2837608E...`) and the regenerated `SHA256SUMS.txt`, the tag
+  `v1.0.0-rc1` is moved to the final docs commit, and the release body is refreshed from
+  `docs/RELEASE_NOTES_v1.0.0-rc1.md`.
+- **Still `[GAP]`**: unsigned installer (no certificate); clean-GPU FPS (foreign process held the
+  GPU at 97 %); NVIDIA App listing / Alt+Z overlay not observed; Linux desktop, all-users
+  installer path, `tests/ui_preview.tscn` stills, human motion/a11y review.

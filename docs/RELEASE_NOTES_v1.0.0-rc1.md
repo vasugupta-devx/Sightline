@@ -75,9 +75,10 @@ with Riot Games, Valve, or Epic Games.
 | visual pass: `arena_preview` back-to-back (tac_site_a) | full stack 149.7 / 146.5 fps avg vs 186.4 / 187.5 with reflections + volumetric off (-21 %); SSR 24 steps mean pixel diff 0.01-0.05 |
 | dev runtime smoke, pre-visual-pass build (windowed, isolated DB) | 140 passed / 2 failed - FPS gates only under machine load |
 | dev runtime smoke, visual-pass build | 137 passed / 5 failed - 3 FPS gates under machine load + 2 checks that assume Balanced/CS2 defaults while the saved profile is `vibrant` / `valorant` |
-| exported-build QA smoke (pre-visual-pass build) | 138 passed / 4 failed - boot-time and FPS gates only under machine load; all v1.0.0 feature checks pass. Not re-run after the visual pass |
-| `py -3 tools/size_gate.py --export dist/windows` | PASS |
-| installer silent install -> launch -> uninstall | pass; shortcuts and registry cleaned, user data untouched |
+| exported-build QA smoke, cleaned v1.0.0-rc1 export (final tree) | 136 passed / 6 failed - `boot_under_3s` (5150 ms cold launch), 2 checks that assume Balanced/CS2 defaults while the saved profile is `vibrant`/`valorant`, and the 3 FPS gates (44.5 avg / 39.2 1 % low) under foreign GPU load (97 %) |
+| exported-build QA smoke (pre-visual-pass build, historical) | 138 passed / 4 failed - boot-time and FPS gates only under machine load; all v1.0.0 feature checks pass |
+| `py -3 tools/size_gate.py --export dist/windows` | PASS - cleaned rebuild: BASE/FULL 123.34 MB (limits 350 / 500 MB); was 233.01 MB with stale files |
+| installer silent install -> launch -> uninstall | pass on the final clean build (40,292,588 B, SHA-256 `2837608E...F1DAB2`); installed files match `dist/windows`, shortcuts and registry cleaned, user data untouched |
 
 ## Known limitations
 

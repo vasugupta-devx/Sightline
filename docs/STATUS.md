@@ -2077,6 +2077,18 @@ was not exercised. The installer is unsigned (SmartScreen will warn).
   installer above (40,292,588 B, `2837608E...`) and the regenerated `SHA256SUMS.txt`, the tag
   `v1.0.0-rc1` is moved to the final docs commit, and the release body is refreshed from
   `docs/RELEASE_NOTES_v1.0.0-rc1.md`.
+- **Final published state (2026-12-27)** `[MEASURED]`: tag `v1.0.0-rc1` (annotated tag object
+  `3ab97a8`) points at `02de273`, which was `main`'s head when the release was refreshed (this
+  record is a docs-only commit on top of it).
+  - Release 499350158 body == `docs/RELEASE_NOTES_v1.0.0-rc1.md` (7,255 chars), `prerelease: true`,
+    `draft: false`. Assets (old 951248821 / 951249160 deleted, HTTP 204):
+    `Sightline-Setup-v1.0.0.exe` 40,292,588 B (asset id 951421626, GitHub digest
+    `sha256:2837608e...f1dab2`), `SHA256SUMS.txt` 93 B (asset id 951422089:
+    `2837608EEB8886379EBE3D14D7643B9E7C0C934FFBE8B0C3A466838664F1DAB2  Sightline-Setup-v1.0.0.exe`).
+    Unauthenticated `HEAD` on both release download URLs -> 200, `Content-Length` 40,292,588 / 93.
+  - CI on `02de273`: push to `main` (run 52089071747) and tag push (run 52089080782) both
+    **success** - all 7 jobs green in each. Pages build for `02de273` (run 52089070330) success;
+    live index 16,407 B, `playground.js` 46,980 B, screenshot 650,909 B all 200.
 - **Still `[GAP]`**: unsigned installer (no certificate); clean-GPU FPS (foreign process held the
   GPU at 97 %); NVIDIA App listing / Alt+Z overlay not observed; Linux desktop, all-users
   installer path, `tests/ui_preview.tscn` stills, human motion/a11y review.

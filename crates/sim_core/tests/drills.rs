@@ -795,7 +795,7 @@ fn new_v030_archetypes_behave_as_designed() {
         let t = d.targets().iter().find(|t| t.visible).map(|t| t.center).unwrap_or(first_pos);
         let mut f = aim_at(&mut d, t);
         f.fire = true;
-        events.extend(d.step(&f, DT).iter().copied().collect::<Vec<_>>());
+        events.extend(d.step(&f, DT).iter().copied());
         if events.iter().any(|e| e.kind == EventKind::SubRoundDone) {
             break;
         }
@@ -890,7 +890,7 @@ fn new_v030_archetypes_behave_as_designed() {
     let expose_ms = (t_hide - t_show) as i32;
     assert!((expose_ms - 432).abs() <= 12, "short exposure window: {expose_ms} ms");
     let gap_ms = (t_again - t_hide) as i32;
-    assert!(gap_ms >= 400 && gap_ms <= 460, "hidden gap: {gap_ms} ms");
+    assert!((400..=460).contains(&gap_ms), "hidden gap: {gap_ms} ms");
 
     // 28 — Live Dynamic Recoil Burst Transfer: rifle, three moving cells on the grid, full-auto ready.
     let mut d = build_drill(&lib, "28_live_dynamic_recoil_burst_transfer", GenrePreset::TacFps).unwrap();
@@ -924,10 +924,8 @@ fn bottomless_magazine_is_the_default_and_realistic_cap_restores_reloads() {
     // Default: 16 s of held automatic fire = far more than magazine + reserve rounds.
     let mut d = Drill::new(cfg.clone(), &ar, GenrePreset::TacFps);
     assert!(!d.realistic_mag_cap(), "bottomless is the default");
-    let mut t = 0u64;
     let mut reloads = 0;
-    for _ in 0..(240 * 16) {
-        t += 1;
+    for t in 1..=(240u64 * 16) {
         let f = InputFrame { tick: t, fire: true, reload: true, ..Default::default() };
         let evs = d.step(&f, DT).to_vec();
         reloads += evs.iter().filter(|e| e.kind == EventKind::Reload).count();
@@ -951,11 +949,9 @@ fn bottomless_magazine_is_the_default_and_realistic_cap_restores_reloads() {
     d.set_realistic_mag_cap(true);
     assert!(d.realistic_mag_cap());
     assert_eq!(d.snapshot().mag_cap, ar.magazine as u32);
-    let mut t = 0u64;
     let mut reloads = 0;
     let mut saw_partial_mag = false;
-    for _ in 0..(240 * 8) {
-        t += 1;
+    for t in 1..=(240u64 * 8) {
         let f = InputFrame { tick: t, fire: true, ..Default::default() };
         let evs = d.step(&f, DT).to_vec();
         reloads += evs.iter().filter(|e| e.kind == EventKind::Reload).count();
@@ -1233,7 +1229,9 @@ fn ads_scales_recoil_and_spread() {
 /// Per-pellet spread markers: (dx_right_deg, dy_up_deg, landed) for the first pellets_last
 /// entries, captured on every tick a shell leaves the barrel. Same scripted aim on the same
 /// drill, so two runs must produce byte-identical markers (deterministic cone sampling).
-fn pellet_marks_script(lib: &DrillLibrary) -> Vec<(u32, u32, f32, Vec<(f32, f32, bool)>)> {
+type PelletMarkEntry = (u32, u32, f32, Vec<(f32, f32, bool)>);
+
+fn pellet_marks_script(lib: &DrillLibrary) -> Vec<PelletMarkEntry> {
     let mut d = build_drill(lib, "29_close_quarters_pellet_snap", GenrePreset::TacFps).unwrap();
     let mut out = Vec::new();
     for _ in 0..(240 * 6) {

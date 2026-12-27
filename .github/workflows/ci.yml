@@ -171,7 +171,8 @@ jobs:
       - name: Boot project headless and require the gdext bridge to initialise
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/godot" --headless --path godot --quit 2>&1 | tee "$RUNNER_TEMP/boot.log"
+          # --quit-after lets the 6-frame shader warm-up finish before the process exits.
+          "$RUNNER_TEMP/godot" --headless --path godot --quit-after 20 2>&1 | tee "$RUNNER_TEMP/boot.log"
           grep -q "Initialize godot-rust" "$RUNNER_TEMP/boot.log"
           grep -q "shader warm-up finished" "$RUNNER_TEMP/boot.log"
           if grep -Eq "SCRIPT ERROR|^ERROR:" "$RUNNER_TEMP/boot.log"; then
@@ -210,7 +211,7 @@ jobs:
       - name: Assemble dist/base
         run: |
           set -euo pipefail
-          rm -rf dist artifacts
+          rm -rf dist
           mkdir -p dist/base/godot
           cp -R godot/. dist/base/godot/
           # The lazy map pack and generated editor caches are not part of the base.
